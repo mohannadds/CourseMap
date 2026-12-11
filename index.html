@@ -70,12 +70,13 @@ h1{font-size:clamp(46px,6.4vw,80px);line-height:.9;letter-spacing:-.005em;margin
 .sa:disabled{border-color:var(--line);color:var(--mute);background:none;cursor:not-allowed;opacity:.7}
 .sanote{margin:0;font-size:13px;line-height:1.35;color:var(--coral);max-width:104px}
 .nw{white-space:nowrap}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
 .t{position:relative;border-radius:8px;background:var(--tile);border:2px solid var(--cob);transition:opacity .2s}
 .t.done{background:var(--doneBg);border-color:var(--done);box-shadow:none}
 .t.locked{background:var(--lock);border:1.5px dashed var(--line);box-shadow:none;color:var(--lockInk)}
 .t.sel{outline:3px solid var(--ink);outline-offset:3px}
-.t.dim{background:var(--bg);border-color:var(--line);box-shadow:none}.t.dim>*{opacity:.33}
+.t.dim{background:var(--bg);border-color:var(--line);box-shadow:none}.t.dim .nm{color:var(--mute);font-weight:500}.t.dim .mt{color:var(--mute)}.t.dim .ck,.t.dim .un{opacity:.4}
 .tb{display:flex;flex-direction:column;gap:4px;width:100%;min-height:78px;text-align:left;background:none;border:0;padding:11px 40px 10px 16px;border-radius:6px}
 .nm{font-size:15px;line-height:1.18;font-weight:600;font-stretch:86%}
 .mt{font-size:13px;color:var(--mute);margin-top:auto}
@@ -167,7 +168,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
 .pill.now{background:var(--doneBg);color:var(--done);outline:1.5px dashed var(--done)}
 .sw.now{background:repeating-linear-gradient(135deg,var(--done) 0 3px,var(--tile) 3px 6px)}
 .bar .n{background:repeating-linear-gradient(135deg,var(--done) 0 4px,color-mix(in srgb,var(--done) 45%,transparent) 4px 8px)}
-:root{--dz1:var(--done);--dz2:light-dark(#9a6b00,#ffd166);--dz3:light-dark(#c4560a,#ffab5c);--dz4:var(--coral);--dz5:light-dark(#9e1018,#ff8f8f)}
+:root{--dz1:var(--done);--dz2:light-dark(#9a6b00,#ffd166);--dz3:light-dark(#ad4b07,#ffab5c);--dz4:var(--coral);--dz5:light-dark(#9e1018,#ff8f8f)}
 .rbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px}.rbtn svg{width:18px;height:18px;flex:none}
 .fl{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--act);border-radius:3px;padding:0 5px;margin-left:2px;white-space:nowrap}
 .att{margin:8px 0 0;font-size:14px;color:var(--mute)}.att b{color:var(--ink);font-weight:500}
@@ -206,7 +207,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
 .rules table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 8px}
 .rules th,.rules td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.rules th{color:var(--mute);font-weight:500}
 .rules .art{color:var(--mute);font-size:13px;white-space:nowrap}
-.rules h4{margin:16px 0 2px;font-size:15px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.rules h4 span{color:var(--mute);font-weight:400;font-size:14px}
+.rules .plh h3{margin:16px 0 2px;font-size:15px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.rules .plh h3 span{color:var(--mute);font-weight:400;font-size:14px}
 .rules .rc .plv{list-style:none;margin:4px 0 8px;padding:0;display:block}
 .plv li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .plv .pn{font-weight:500}.plv .pc{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
@@ -271,7 +272,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
   <section class="card pc" id="plan"></section>
  </aside>
 </main>
-<div id="barM"><span id="barTxt"></span><button id="seePlan">See plan</button></div>
+<div id="barM" role="region" aria-label="Next semester"><span id="barTxt"></span><button id="seePlan">See plan</button></div>
 <dialog class="rules" id="rules" aria-labelledby="rulesT">
  <div class="rhd"><h2 id="rulesT">Rules that affect your plan</h2><button type="button" class="rx" id="rulesX" aria-label="Close the rules">×</button></div>
  <div class="rb">
@@ -333,7 +334,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
 <footer class="wrap foot">
  <p>Unofficial helper. Always check with your academic advisor before you register. The HNC and HND status, danger level and Pearson course list are for students on Pearson BTEC Higher Nationals in Computing (General); they stay locked until you tick that box at the top.</p>
  <p>Your plan depends on your student ID: IDs starting with 22, 23, 24 or 25 use the 2022 guidance plans, and IDs starting with 26 use the 2026–2027 guidance plans. Then pick your program (Bachelor, Technical or Technician) and your major. Only the first two digits of your ID are used, and nothing leaves your browser. Ask your advisor if you are not sure which plan is yours.</p>
- <p>Or upload the study plan PDF you download from the registration system: the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A PDF made with Print has no text the map can read.</p>
+ <p>Or upload the study plan PDF you download from the registration system: the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A new upload replaces the courses saved before, for every plan. A PDF made with Print has no text the map can read.</p>
  <p id="footPlan"></p>
  <p>Which sections open, and when, changes every semester. Placement courses (Remedial Maths, Pre-Foundation English, Remedial Arabic) appear only if you switch them on in the Placement row. They count in your semester hours but not toward your plan hours.</p>
  <p>Training semesters (apprenticeships, or HNC and HND Training): alongside training you can take only one more course, either a graduation project or the professional certification, and only one of Capstone I and Capstone II can go with training across all your training semesters. Capstone II can't be taken in a summer semester. The next-semester planner warns you about these.</p>
@@ -404,7 +405,7 @@ function load(pid){
  PL = new Set((s && s.pl) || []);
  now = new Set(((s && s.now) || []).filter(x => byId[x])); SRC = (s && s.src) || null;
  SUM = s && typeof s.sum === 'boolean' ? s.sum : [4, 5, 6].includes(new Date().getMonth());
- if (s) { passed = new Set(s.passed.filter(x => byId[x])); target = s.target || 16; example = false; compute(); plan = new Set((s.plan||[]).filter(x => ST[x] === 'ready')); }
+ if (s) { passed = new Set(s.passed.filter(x => byId[x])); target = Math.min(21, s.target || 16); example = false; compute(); plan = new Set((s.plan||[]).filter(x => ST[x] === 'ready')); }
  else { passed = new Set(P.example.filter(x => byId[x])); example = true; target = 16; plan = new Set(); compute(); }
  render();
 }
@@ -435,7 +436,11 @@ function compute(){
 function readyList(){
  return P.courses.filter(c => ST[c.id] === 'ready' && vis(c)).sort((a,b) => a.r - b.r || b.opens.length - a.opens.length);
 }
-const nm = id => byId[id] ? byId[id].name : id;
+// Names of courses that are not in the plan itself (an elective's prerequisite), from the plans and the registration text.
+const NAMES = {}, z0 = c => String(c).replace(/^0+/, '');
+DATA.forEach(p => { [...p.courses, ...p.electives, ...(p.uni || [])].forEach(c => { if (c.code && !NAMES[z0(c.code)]) NAMES[z0(c.code)] = c.name; });
+ p.electives.forEach(e => String(e.pre || '').replace(/([^+()]+?)\s*\((\d+)\)/g, (m, n, c) => { if (!NAMES[z0(c)]) NAMES[z0(c)] = n.trim(); })); });
+const nm = id => byId[id] ? byId[id].name : NAMES[z0(id)] ? `${NAMES[z0(id)]} (not in your plan)` : id;
 const link = id => `<button class="lk" data-go="${esc(id)}">${esc(nm(id))}</button>`;
 const where = c => `${P.rows[c.r].t} · ${P.rows[c.r].s}`;
 function rel(){
@@ -496,9 +501,9 @@ function selBtn(k, cs){
  if (!cs.length) return '';
  const all = cs.every(c => passed.has(c.id)), lab = `${P.rows[k].t} ${P.rows[k].s}`;
  const note = saNote && saNote.k === k ? `<p class="sanote" role="status">${saNote.n} course${saNote.n === 1 ? ' was' : 's were'} left unticked: tick ${saNote.n === 1 ? 'its' : 'their'} prerequisites first.</p>` : '';
- if (all) return `<button class="sa" data-row="${k}" aria-pressed="true" aria-label="Untick every course in ${esc(lab)}">Unselect all</button>${note}`;
+ if (all) return `<button class="sa" data-row="${k}" aria-pressed="true" aria-label="Unselect all: untick every course in ${esc(lab)}">Unselect all</button>${note}`;
  const can = cs.some(c => tickable(c, k));
- return `<button class="sa" data-row="${k}" aria-pressed="false" ${can ? '' : 'disabled title="Tick the prerequisites for these courses first"'} aria-label="${can ? 'Mark every open course as passed in' : 'Nothing to select yet in'} ${esc(lab)}">Select all</button>${note}`;
+ return `<button class="sa" data-row="${k}" aria-pressed="false" ${can ? '' : 'disabled title="Tick the prerequisites for these courses first"'} aria-label="Select all: ${can ? 'mark every open course as passed in' : 'nothing to select yet in'} ${esc(lab)}">Select all</button>${note}`;
 }
 function selectRow(k){
  const cs = P.courses.filter(c => c.r === k && vis(c)); if (!cs.length) return;
@@ -623,14 +628,14 @@ function pearList(){
  const row = c => `<li><span class="pn">${esc(c.name)}${kindBadge(c.kind)}</span><span class="pc">${pcr(c)} credits</span><small>${c.code ? esc(c.code) + ' · ' : ''}${esc(where(c))}</small>${chip(c)}</li>`;
  const group = (L, title) => {
   const cs = P.courses.filter(c => c.kind === L && vis(c)).sort((a, b) => a.r - b.r);
-  if (!cs.length) return L === 'HND' ? `<h4>${title}</h4><p>None: a Technician degree includes the HNC only.</p>` : '';
+  if (!cs.length) return L === 'HND' ? `<h3>${title}</h3><p>None: a Technician degree includes the HNC only.</p>` : '';
   const cr = cs.reduce((t, c) => t + pcr(c), 0), done = cs.filter(c => passed.has(c.id)).length;
-  return `<h4>${title} <span>${cs.length} courses · ${cr} credits${done ? ` · ${done} passed` : ''}</span></h4><ul class="plv">${cs.map(row).join('')}</ul>`;
+  return `<h3>${title} <span>${cs.length} courses · ${cr} credits${done ? ` · ${done} passed` : ''}</span></h3><ul class="plv">${cs.map(row).join('')}</ul>`;
  };
  const opt = (P.electives || []).filter(e => e.kind);
  el.innerHTML = `<p><b>In your plan:</b> ${esc(PLAN[P.plan])} · ${esc(P.degree)} · ${esc(majLabel())}</p>` +
   group('HNC', 'Mandatory HNC courses (Level 4)') + group('HND', 'Mandatory HND courses (Level 5)') +
-  `<h4>Optional Pearson courses (HNC only) <span>${opt.length ? opt.length + ' in the elective list' : 'none'}</span></h4>` +
+  `<h3>Optional Pearson courses (HNC only) <span>${opt.length ? opt.length + ' in the elective list' : 'none'}</span></h3>` +
   (opt.length ? `<ul class="plv">${opt.map(e => `<li><span class="pn">${esc(e.name)}${kindBadge(e.kind)}</span><span class="pc">15 credits</span><small>${e.code ? esc(e.code) + ' · ' : ''}department elective</small><span></span></li>`).join('')}</ul><p>You can take these as one of your department electives. If you fail one, you may choose another optional course instead.</p>` : '<p>All the electives in this plan are HTU courses.</p>') +
   `<p class="rsrc">${P.courses.some(c => c.kind === 'HND') ? 'There are no optional HND courses: every HND course in your plan is mandatory. ' : ''}Pearson lets the university pick some units, and HTU picked them for your major, so you don't choose them. Credits here are Pearson credits, not HTU credit hours.</p>`;
 }
@@ -655,7 +660,7 @@ function pearsonCard(){
 function renderBoard(){
  const R = rel(); let lastY = '';
  const keyHtml = `<div class="key" aria-label="Key"><span><i style="background:var(--cU)"></i>University requirements</span><span><i style="background:var(--cC)"></i>College requirements</span><span><i style="background:var(--cD)"></i>Department requirements</span>${P.courses.some(c => c.group === 'elective') ? '<span><i style="background:var(--cE)"></i>Department electives</span>' : ''}<span><span class="un">${STAR}</span>one star for each course it opens</span><span><span class="pk hnc">HNC</span><span class="pk hnd">HND</span>Pearson level</span><button class="rl" data-rule="r-pearson">See all Pearson courses</button></div>`;
- board.innerHTML = '<svg id="wires"></svg>' + srcCard() + pearsonCard() + keyHtml + sems().map(k => {
+ board.innerHTML = '<h2 class="vh">Your courses, semester by semester</h2><svg id="wires"></svg>' + srcCard() + pearsonCard() + keyHtml + sems().map(k => {
   const y = P.rows[k].t, all = P.courses.filter(c => c.r === k), cs = all.filter(vis);
   if (all.some(c => c.rem)) {
    const chips = all.map(c => `<button class="chip" data-plc="${esc(c.id)}" aria-pressed="${PL.has(c.id)}">${esc(c.name.replace(' Elementary Intensive + Lab', ''))}</button>`).join('');
@@ -784,7 +789,7 @@ $('#detail').addEventListener('click', e => {
 });
 $('#plan').addEventListener('click', e => {
  const h = e.target.closest('[data-h]');
- if (h) { target = Math.max(1, Math.min(30, target + +h.dataset.h)); save(); render(); }
+ if (h) { target = Math.max(1, Math.min(21, target + +h.dataset.h)); save(); render(); }
 });
 $('#plan').addEventListener('change', e => {
  if (e.target.id === 'summer') { SUM = e.target.checked; save(); render(); return; }
@@ -795,7 +800,7 @@ function pickers(){
  if (document.activeElement !== $('#sid')) $('#sid').value = YEAR === 'pre' || YEAR === 'new' ? IDP : SRC ? '' : YEAR.slice(2);
  if (YEAR === 'pre' || YEAR === 'new') return;
  $('#deg').innerHTML = DEGS(planOf(YEAR)).map(([k, l]) => `<button data-d="${k}" aria-pressed="${k === DK}">${l}</button>`).join('');
- $('#maj').innerHTML = MAJS(DK).map(([k, l, s]) => `<button data-m="${k}" aria-pressed="${k === MK}" aria-label="${l}"><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('');
+ $('#maj').innerHTML = MAJS(DK).map(([k, l, s]) => `<button data-m="${k}" aria-pressed="${k === MK}"><span class="lg">${l}</span><span class="sh">${s}</span></button>`).join('');
 }
 function fit(y, d, m){ const pl = planOf(y); if (pl) { if (!DEGS(pl).some(x => x[0] === d)) d = 'bsc'; if (!MAJS(d).some(x => x[0] === m)) m = MAJS(d)[0][0]; } return [y, d, m]; }
 const hashOf = (y, d, m) => y === 'pre' ? 'before-2022' : y === 'new' ? 'after-2026' : `${y}-${d}-${m}`;
@@ -1022,6 +1027,7 @@ async function importPdf(f){
   if (pick.err) return say(pick.err, 1);
   const {p, d, m} = pick, st = applyPlan(res, p), key = (p.plan === '2022' ? 'cmap:' : 'cmap26:') + p.id, old = store.get(key);
   store.set(key, {passed: st.passed, plan: [], target: (old && old.target) || 16, pl: st.pl, now: st.now, src: st.src});
+  try { Object.keys(mem()).filter(k => (k.startsWith('cmap:') || k.startsWith('cmap26:')) && k !== key).forEach(k => mem().removeItem(k)); } catch (e) {}
   goTo(pick.y, d, m);
   say(`<b>Done.</b> Your ${PLAN[p.plan]} (${esc(p.degree)} · ${esc((MAJS(d).find(x => x[0] === m) || [, ''])[1])}) is filled in from your PDF. The summary is at the top of the map.`);
  } catch (err) {
