@@ -281,7 +281,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
   <details id="r-pearson" open><summary>Your Pearson courses (HNC and HND)</summary><div class="rc"><ul>
    <li>Courses marked <span class="pk hnc">HNC</span> (Level 4) and <span class="pk hnd">HND</span> (Level 5) are Pearson BTEC courses. Each one is worth 15 Pearson credits. The Computing Research Project is worth 30.</li>
    <li>A Technician degree includes the HNC. A Technical (IT Technician) degree and a Bachelor's degree include both the HNC and the HND.</li>
-   <li><b>Mandatory</b> Pearson courses are the ones in your study plan. <b>Optional</b> Pearson courses are the few electives marked HNC in the elective lists. There are no optional HND courses.</li>
+   <li><b>Mandatory</b> Pearson units are set by Pearson for Computing (General): Programming, Networking, Professional Practice, Database Design &amp; Development, Security, Planning a Computing Project and Software Development Lifecycles at HNC, and the Computing Research Project and Business Process Support at HND. They count toward the dismissal rules and can't be replaced.</li><li><b>Optional</b> Pearson units are all the others. HTU chose some of them for your major, such as Maths for Computing or Operating Systems, so your plan still needs them, but failing them doesn't count toward dismissal. A few more are electives you can pick.</li>
    <li>All your Pearson courses must be passed within <b>5 years</b> of your admission at HTU. Deferred semesters count toward this. <span class="art">Art. 6, 15</span></li>
   </ul><div id="pearList" class="plh" tabindex="-1"></div></div></details>
 
@@ -295,8 +295,8 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
   </ul></div></details>
 
   <details id="r-dismiss"><summary>Rules that end your studies</summary><div class="rc"><p>You are dismissed if any of these happens:</p><ul>
-   <li>You fail <b>two mandatory 15-credit Pearson courses twice each</b>, both at the same level (both HNC or both HND). <span class="art">Art. 15</span></li>
-   <li>You fail <b>one mandatory 30-credit Pearson course twice</b>, such as the Computing Research Project. <span class="art">Art. 15</span></li>
+   <li>You fail <b>two mandatory 15-credit Pearson units twice each</b>, both at the same level (both HNC or both HND). Optional units don't count. For Computing (General) this can only happen at HNC, because Business Process Support is the only mandatory 15-credit HND unit. <span class="art">Art. 15</span></li>
+   <li>You fail <b>one mandatory 30-credit Pearson unit twice</b>, such as the Computing Research Project. <span class="art">Art. 15</span></li>
    <li>You don't pass all the Pearson courses for your Bachelor's or Technical degree <b>within 5 years</b> of registering at HTU. <span class="art">Art. 15</span></li>
    <li>Your CGPA stays <b>below 2.4 for two regular semesters</b> after a warning: you are dismissed from your major. <span class="art">Art. 24</span></li>
   </ul><p>Going over the maximum study period suspends your registration. The Council of Deans may give two more regular semesters; otherwise you lose your seat. <span class="art">Art. 6</span></p></div></details>
@@ -338,7 +338,7 @@ body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,bo
  <p id="footPlan"></p>
  <p>Which sections open, and when, changes every semester. Placement courses (Remedial Maths, Pre-Foundation English, Remedial Arabic) appear only if you switch them on in the Placement row. They count in your semester hours but not toward your plan hours.</p>
  <p>Training semesters (apprenticeships, or HNC and HND Training): alongside training you can take only one more course, either a graduation project or the professional certification, and only one of Capstone I and Capstone II can go with training across all your training semesters. Capstone II can't be taken in a summer semester. The next-semester planner warns you about these.</p>
- <p>The Rules button sums up the HTU rules that affect your plan; the Arabic regulation is the official text. Your ticks are saved in this browser only; on a shared computer, tick “Shared computer” at the top so nothing stays after you close the tab. This version of the map is from 11 December 2026.</p>
+ <p>The Rules button sums up the HTU rules that affect your plan; the Arabic regulation is the official text. Your ticks are saved in this browser only; on a shared computer, tick “Shared computer” at the top so nothing stays after you close the tab. This version of the map is from 14 December 2026.</p>
 </footer>
 <script>
 {
@@ -534,7 +534,7 @@ function srcCard(){
  if (s.fail && s.fail.length) L.push(`<p><b>Not passed yet:</b> ${esc(s.fail.join(', '))}.</p>`);
  if (s.out.length) L.push(`<p><b>Taken outside your plan:</b> ${esc(s.out.join(', '))}.</p>`);
  if (s.miss.length) L.push(`<p><b>Passed, but not on this map:</b> ${esc(s.miss.join(', '))}. Ask your advisor where these count.</p>`);
- if (s.extra.length) L.push(`<p><b>More electives than this plan needs:</b> ${esc(s.extra.join(', '))}.</p>`);
+ if (s.extra.length) L.push(`<p><b>More electives than this plan needs:</b> ${esc(s.extra.join(', '))}. Their hours aren't counted above, so your total can be lower than the registration system's.</p>`);
  if (s.unk.length) L.push(`<p><b>Grades the map could not read:</b> ${esc(s.unk.join(', '))}. These are left unticked.</p>`);
  L.push(`<p class="m">Read on ${esc(s.when)}. You can still tick and untick courses yourself.</p>`);
  return `<div class="src">${L.join('')}</div>`;
@@ -542,6 +542,10 @@ function srcCard(){
 // ---- Pearson status (after a PDF upload): HNC/HND progress and how close the student is to a dismissal rule (Article 15) ----
 function isPear(c){ return c.kind === 'HNC' || c.kind === 'HND'; }
 function pcr(c){ return /research project/i.test(c.name) ? 30 : 15; }
+// Mandatory Pearson units for Computing (General): core and specialist Units 1-7 at HNC, and the Computing Research Project
+// and Business Process Support at HND. Every other unit is optional in Pearson's terms, even when HTU's plan requires it.
+const PMAN = /^(programming|networking|professional practice|database design & development|security|planning a computing project|software development life ?cycles?|business process support|computing research project)$/i;
+function pman(c){ return isPear(c) && PMAN.test(c.name.trim()); }
 function failBadge(c){
  const n = SRC && SRC.fails && SRC.fails[c.id];
  return n ? ` <i class="fl" title="Failed ${n === 1 ? 'once' : n + ' times'}">failed ×${n}</i>` : '';
@@ -550,7 +554,8 @@ function attLine(c){
  const a = SRC && SRC.att && SRC.att[c.id];
  if (!a) return '';
  const n = (SRC.fails && SRC.fails[c.id]) || 0;
- const extra = isPear(c) && n >= 2 ? ` Because this mandatory Pearson course was failed twice, it is studied again as an HTU course and the U stays on the Pearson record. <button class="rl" data-rule="r-fail">See the rule</button>` : '';
+ const extra = isPear(c) && n >= 2 ? (pman(c) ? ` Because this mandatory Pearson unit was failed twice, it is studied again as an HTU course and the U stays on the Pearson record.` :
+  ` This optional Pearson unit was failed twice, which brings an academic notice. You can ask to take another optional unit from the same Pearson specification instead, with your Head of Department's recommendation and the dean's approval.`) + ` <button class="rl" data-rule="r-fail">See the rule</button>` : '';
  return `<p class="att"><b>Your attempts:</b> ${a.map(([g, s]) => esc(g) + (s ? ` (${esc(SEMN(s))})` : '')).join(' → ')}.${extra}</p>`;
 }
 const DZ = s => s >= 100 ? ['Dismissal rule met', 'var(--dz5)'] : s >= 60 ? ['High risk', 'var(--dz4)'] : s >= 30 ? ['At risk', 'var(--dz3)'] : s > 0 ? ['Watch', 'var(--dz2)'] : ['Safe', 'var(--dz1)'];
@@ -558,30 +563,53 @@ function pearsonState(){
  const F = SRC.fails || {}, st = {lv: [], why: [], score: 0};
  const add = (score, text, rule) => { st.why.push({score, text, rule}); st.score = Math.max(st.score, score); };
  const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+ const or = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1] : a[0];
  for (const L of ['HNC', 'HND']) {
   const cs = P.courses.filter(c => c.kind === L && vis(c));
   if (!cs.length) continue;
   const sum = a => a.reduce((t, c) => t + pcr(c), 0), d = cs.filter(c => passed.has(c.id)), n = cs.filter(c => now.has(c.id));
   st.lv.push({L, total: cs.length, done: d.length, nw: n.length, cr: sum(cs), crD: sum(d), crN: sum(n)});
   // Two mandatory 15-credit courses failed twice each at one level = dismissal. Each fail that still counts is a quarter of the way.
-  const risk = cs.filter(c => pcr(c) === 15).map(c => { const f = Math.min(F[c.id] || 0, 2); return {c, f: f === 2 ? 2 : passed.has(c.id) ? 0 : f}; })
-   .filter(x => x.f).sort((a, b) => b.f - a.f).slice(0, 2);
-  const pts = risk.reduce((t, x) => t + x.f, 0);
-  if (!pts) continue;
-  const twice = risk.filter(x => x.f === 2).map(x => x.c.name), once = risk.filter(x => x.f === 1).map(x => x.c.name);
+  // Two mandatory 15-credit units failed twice each at one level = dismissal. Only Pearson-mandatory units count.
+  const m15 = cs.filter(c => pcr(c) === 15 && pman(c));
+  const all = m15.map(c => { const f = Math.min(F[c.id] || 0, 2); return {c, f: f === 2 ? 2 : passed.has(c.id) ? 0 : f}; })
+   .filter(x => x.f).sort((a, b) => b.f - a.f);
+  if (!all.length) continue;
+  const redo = all.filter(x => now.has(x.c.id)).map(x => x.c.name);
+  const nowTxt = redo.length ? ` You're retaking ${and(redo)} this semester.` : '';
+  if (m15.length < 2) {
+   // A level with one mandatory 15-credit unit (HND: Business Process Support) can't meet the two-units rule.
+   const x = all[0];
+   add(x.f === 2 ? 20 : 10, x.f === 2 ? `You failed ${x.c.name} twice. It's a mandatory Pearson unit, so you study it again as an HTU course, the U stays on your Pearson record, and you get an academic notice.` :
+    `You failed ${x.c.name} once and haven't passed it yet. It's a mandatory Pearson unit and can't be replaced, so pass it on your next try.${nowTxt}`, 'r-fail');
+   continue;
+  }
+  // Each fail that still counts is a quarter of the way; the reason names every unit that still counts.
+  const pts = all.slice(0, 2).reduce((t, x) => t + x.f, 0);
+  const twice = all.filter(x => x.f === 2).map(x => x.c.name), once = all.filter(x => x.f === 1).map(x => x.c.name);
   add(pts * 25,
-   pts >= 4 ? `You failed two mandatory ${L} courses twice each (${and(twice)}). That meets a dismissal rule. Talk to your academic advisor now.` :
-   twice.length && once.length ? `You failed ${twice[0]} twice and ${once[0]} once. If you fail ${once[0]} again, that makes two mandatory ${L} courses failed twice, which means dismissal.` :
-   twice.length ? `You failed ${twice[0]} twice. One more mandatory ${L} course failed twice would mean dismissal, so pass your other ${L} courses on the first or second try.` :
-   once.length === 2 ? `You failed ${once[0]} and ${once[1]} once each and haven't passed them yet. Failing both again would mean dismissal.` :
-   `You failed ${once[0]} once and haven't passed it yet. Pass it on your next try to stay clear of the dismissal rule.`, 'r-dismiss');
+   pts >= 4 ? `You failed two mandatory ${L} units twice each (${and(twice)}). That meets a dismissal rule. Talk to your academic advisor now.` :
+   twice.length && once.length ? `You failed ${twice[0]} twice and ${and(once)} once${once.length > 1 ? ' each' : ''}. If you fail ${or(once)} again, that makes two mandatory ${L} units failed twice, which means dismissal.${nowTxt}` :
+   twice.length ? `You failed ${twice[0]} twice. One more mandatory ${L} unit failed twice would mean dismissal, so pass your other mandatory ${L} units on the first or second try.` :
+   once.length >= 3 ? `You failed ${and(once)} once each and haven't passed them yet. They're mandatory Pearson units, so failing any two of them again would mean dismissal.${nowTxt}` :
+   once.length === 2 ? `You failed ${once[0]} and ${once[1]} once each and haven't passed them yet. They're mandatory Pearson units, so failing both again would mean dismissal.${nowTxt}` :
+   `You failed ${once[0]} once and haven't passed it yet. It's a mandatory Pearson unit, so pass it on your next try to stay clear of the dismissal rule.${nowTxt}`, 'r-dismiss');
  }
  // One mandatory 30-credit course failed twice = dismissal. Each fail is half of the way.
  P.courses.filter(c => isPear(c) && pcr(c) === 30).forEach(c => {
   const f = Math.min(F[c.id] || 0, 2), e = f === 2 ? 2 : passed.has(c.id) ? 0 : f;
   if (e) add(e * 50, e === 2 ? `You failed the ${c.name} (30 credits) twice. That meets a dismissal rule. Talk to your academic advisor now.` : `You failed the ${c.name} once. It is worth 30 credits, so failing it again would mean dismissal.`, 'r-dismiss');
  });
- (SRC.efail || []).filter(e => e.pk && !e.passed).forEach(e => add(e.n >= 2 ? 20 : 10, `You failed the optional Pearson course ${e.name}${e.n >= 2 ? ' twice, which brings an academic notice' : ''}. You can choose another optional course instead.`, 'r-fail'));
+ // Optional Pearson units, including the ones HTU's plan requires: they don't count toward dismissal.
+ const swap = 'you can ask to take another optional unit from the same Pearson specification instead, with your Head of Department\'s recommendation and the dean\'s approval';
+ const optU = [...P.courses.filter(c => isPear(c) && !pman(c) && vis(c) && F[c.id]).map(c => ({name: c.name, n: Math.min(F[c.id], 2), ok: passed.has(c.id), nw: now.has(c.id)})),
+  ...(SRC.efail || []).filter(e => e.pk).map(e => ({name: e.name, n: Math.min(e.n || 1, 2), ok: !!e.passed, nw: false}))];
+ const o2 = optU.filter(x => x.n >= 2 && !x.ok).map(x => x.name), o1 = optU.filter(x => x.n === 1 && !x.ok), many = a => a.length > 1;
+ if (o2.length) add(20, `You failed ${and(o2)} twice${many(o2) ? ' each' : ''}, which brings an academic notice. ${many(o2) ? "They're optional Pearson units, so they don't" : "It's an optional Pearson unit, so it doesn't"} count toward dismissal, and ${swap}.`, 'r-fail');
+ if (o1.length) {
+  const nm1 = o1.map(x => x.name), rt = o1.filter(x => x.nw).map(x => x.name);
+  add(10, `You failed ${and(nm1)} once${many(nm1) ? ' each' : ''} and haven't passed ${many(nm1) ? 'them' : 'it'} yet. ${many(nm1) ? "They're optional Pearson units, so they don't" : "It's an optional Pearson unit, so it doesn't"} count toward dismissal, but your plan still needs ${many(nm1) ? 'them' : 'it'}: pass ${many(nm1) ? 'them' : 'it'} on your next try.${rt.length ? ` You're retaking ${and(rt)} this semester.` : ''}`, 'r-fail');
+ }
  // Time: Pearson courses within 5 years of admission (Bachelor and Technical); Technician degrees within 6 regular semesters.
  const left = P.courses.filter(c => isPear(c) && vis(c) && !passed.has(c.id)).length, adm = SRC.adm;
  if (adm) {
@@ -611,7 +639,8 @@ function pearsonState(){
    if (gaps.length) add(20, `Yearly progress check: by the end of last year (year ${k}) you needed ${and(gaps)}. Students who are behind get an academic notice and academic supervision.`, 'r-time');
   }
  }
- if (!st.why.length) st.why.push({score: 0, text: left ? 'You have no failed Pearson courses. Keep passing them on the first try.' : 'All your Pearson courses are passed.', rule: ''});
+ const pastF = P.courses.some(c => isPear(c) && F[c.id]) || (SRC.efail || []).some(e => e.pk);
+ if (!st.why.length) st.why.push({score: 0, text: pastF ? `Your past Pearson fails don't count against you now, because you passed ${left ? 'those courses' : 'all your Pearson courses'} since.${left ? ' Keep passing the rest on the first try.' : ''}` : left ? 'You have no failed Pearson courses. Keep passing them on the first try.' : 'All your Pearson courses are passed.', rule: ''});
  st.why.sort((a, b) => b.score - a.score);
  return st;
 }
@@ -625,19 +654,20 @@ function pearList(){
   const f = F[c.id] ? ` · failed ×${F[c.id]}` : '';
   return passed.has(c.id) ? `<span class="ps ok">Passed${f}</span>` : now.has(c.id) ? `<span class="ps nw">Studying now${f}</span>` : F[c.id] ? `<span class="ps bad">Failed ×${F[c.id]}</span>` : '<span></span>';
  };
- const row = c => `<li><span class="pn">${esc(c.name)}${kindBadge(c.kind)}</span><span class="pc">${pcr(c)} credits</span><small>${c.code ? esc(c.code) + ' · ' : ''}${esc(where(c))}</small>${chip(c)}</li>`;
+ const row = c => `<li><span class="pn">${esc(c.name)}${kindBadge(c.kind)}</span><span class="pc">${pcr(c)} credits</span><small>${pman(c) ? '<b>Mandatory</b>' : 'Optional, required by HTU'} · ${c.code ? esc(c.code) + ' · ' : ''}${esc(where(c))}</small>${chip(c)}</li>`;
  const group = (L, title) => {
-  const cs = P.courses.filter(c => c.kind === L && vis(c)).sort((a, b) => a.r - b.r);
+  const cs = P.courses.filter(c => c.kind === L && vis(c)).sort((a, b) => (pman(b) - pman(a)) || a.r - b.r);
   if (!cs.length) return L === 'HND' ? `<h3>${title}</h3><p>None: a Technician degree includes the HNC only.</p>` : '';
   const cr = cs.reduce((t, c) => t + pcr(c), 0), done = cs.filter(c => passed.has(c.id)).length;
-  return `<h3>${title} <span>${cs.length} courses · ${cr} credits${done ? ` · ${done} passed` : ''}</span></h3><ul class="plv">${cs.map(row).join('')}</ul>`;
+  const mn = cs.filter(pman).length;
+  return `<h3>${title} <span>${cs.length} courses · ${cr} credits · ${mn} mandatory, ${cs.length - mn} optional${done ? ` · ${done} passed` : ''}</span></h3><ul class="plv">${cs.map(row).join('')}</ul>`;
  };
  const opt = (P.electives || []).filter(e => e.kind);
  el.innerHTML = `<p><b>In your plan:</b> ${esc(PLAN[P.plan])} · ${esc(P.degree)} · ${esc(majLabel())}</p>` +
-  group('HNC', 'Mandatory HNC courses (Level 4)') + group('HND', 'Mandatory HND courses (Level 5)') +
-  `<h3>Optional Pearson courses (HNC only) <span>${opt.length ? opt.length + ' in the elective list' : 'none'}</span></h3>` +
-  (opt.length ? `<ul class="plv">${opt.map(e => `<li><span class="pn">${esc(e.name)}${kindBadge(e.kind)}</span><span class="pc">15 credits</span><small>${e.code ? esc(e.code) + ' · ' : ''}department elective</small><span></span></li>`).join('')}</ul><p>You can take these as one of your department electives. If you fail one, you may choose another optional course instead.</p>` : '<p>All the electives in this plan are HTU courses.</p>') +
-  `<p class="rsrc">${P.courses.some(c => c.kind === 'HND') ? 'There are no optional HND courses: every HND course in your plan is mandatory. ' : ''}Pearson lets the university pick some units, and HTU picked them for your major, so you don't choose them. Credits here are Pearson credits, not HTU credit hours.</p>`;
+  group('HNC', 'HNC units in your plan (Level 4)') + group('HND', 'HND units in your plan (Level 5)') +
+  `<h3>Optional Pearson electives you can choose <span>${opt.length ? opt.length + ' in the elective list' : 'none'}</span></h3>` +
+  (opt.length ? `<ul class="plv">${opt.map(e => `<li><span class="pn">${esc(e.name)}${kindBadge(e.kind)}</span><span class="pc">15 credits</span><small>${e.code ? esc(e.code) + ' · ' : ''}department elective</small><span></span></li>`).join('')}</ul><p>You can take these as one of your department electives. If you fail one twice, you can ask to take another optional unit instead.</p>` : '<p>All the electives in this plan are HTU courses.</p>') +
+  `<p class="rsrc">Mandatory units are set by Pearson for Computing (General) and count toward the dismissal rules. Optional units are the ones HTU chose for your major: your plan still needs them, but failing them doesn't count toward dismissal. Credits here are Pearson credits, not HTU credit hours.</p>`;
 }
 function pearsonCard(){
  if (!SRC) return '';
@@ -655,7 +685,7 @@ function pearsonCard(){
   <p class="pnote">Each Pearson course is 15 credits, and the Computing Research Project is 30.${s.time ? ' ' + esc(s.time) : ''} <button class="rl" data-rule="r-pearson">See all your Pearson courses</button></p></div></div>
   <h3>Why ${pct}%</h3><ul class="why">${top.map(li).join('')}</ul>
   ${more.length ? `<details><summary>${more.length} more</summary><ul class="why">${more.map(li).join('')}</ul></details>` : ''}
-  <details><summary>How the danger level works</summary><p>It shows how close you are to the nearest rule that would end your studies. Each failed attempt at a mandatory 15-credit Pearson course you haven't passed since adds 25% toward "two courses at one level failed twice each", and a course already failed twice always counts. Each fail of the 30-credit research project adds 50%. Your last year for Pearson courses with some left counts 60%, and passing the limit 100%. Falling behind the yearly progress check or failing an optional Pearson course adds 10–25%. If you changed major or degree, or deferred a semester, your limits may be counted differently. It's a guide, not an official decision: ask your academic advisor.</p></details></section>`;
+  <details><summary>How the danger level works</summary><p>It shows how close you are to the nearest rule that would end your studies. Only mandatory Pearson units count toward the fail rules. Each failed attempt at a mandatory 15-credit unit you haven't passed since adds 25% toward "two mandatory units at one level failed twice each", and a unit already failed twice always counts. Each fail of the 30-credit research project adds 50%. Your last year for Pearson courses with some left counts 60%, and passing the limit 100%. Failing an optional Pearson unit adds 10%, or 20% after two fails. Falling behind the yearly progress check or having no courses this semester adds 20–25%. If you changed major or degree, or deferred a semester, your limits may be counted differently. It's a guide, not an official decision: ask your academic advisor.</p></details></section>`;
 }
 function renderBoard(){
  const R = rel(); let lastY = '';
@@ -726,7 +756,7 @@ function renderDetail(){
  const optLine = e => { if (e.req.approval) return 'needs department approval'; if (optOK(e)) return 'you can take it'; const need = e.req.all.filter(g => !g.some(x => passed.has(x) || now.has(x))).map(g => g.map(nm).join(' or ')).concat(e.req.outside); if (e.req.hours && HD + HN < e.req.hours) need.push(`${e.req.hours} passed hours`); return 'needs ' + need.join(', '); };
  const opts = c.group === 'uni' && !list.length ? '<h3>Choose one</h3><p class="hint">Any course from the university elective list.</p>' : list.length ? `<h3>Choose one of these</h3><ul class="ls opts">${list.map(e => `<li><b>${esc(e.name)}</b>${kindBadge(e.kind)} <small>${e.code ? esc(e.code) + ' · ' : ''}${e.ch} h · ${esc(optLine(e))}${e.kind ? ' · optional Pearson course' : ''}</small></li>`).join('')}</ul>` : '';
  el.innerHTML = `<button class="close" id="x" aria-label="Close">×</button>
-  <h2>${esc(c.name)}</h2><p class="code">${c.code ? esc(c.code) + (c.alias ? ` (${esc(c.alias.join(', '))} in the registration system)` : '') + ' · ' : ''}${c.ch} hour${c.ch === 1 ? '' : 's'}${kindBadge(c.kind)} · ${where(c)} · ${CATNAME[CAT[c.group] || 'D']}</p>
+  <h2>${esc(c.name)}</h2><p class="code">${c.code ? esc(c.code) + (c.alias ? ` (${esc(c.alias.join(', '))} in the registration system)` : '') + ' · ' : ''}${c.ch} hour${c.ch === 1 ? '' : 's'}${kindBadge(c.kind)}${isPear(c) ? (pman(c) ? ' mandatory unit' : ' optional unit, required by HTU') : ''} · ${where(c)} · ${CATNAME[CAT[c.group] || 'D']}</p>
   <span class="pill ${st}">${st === 'done' ? 'Done' : st === 'now' ? 'Studying now' : st === 'ready' ? 'Ready now' : 'Locked'}</span>
   <p style="margin:0">${msg}</p>${attLine(c)}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}${ruleNote(c)}
   <h3>What it needs</h3>${needsList(c)}
