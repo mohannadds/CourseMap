@@ -16,346 +16,515 @@
 </style>
 <style>
 /* VOICE everyday study helper, friendly, plain words
-   IDEA the study plan as a route map: pass a course and the next stops open up
-   PICTURE one row per semester, flat tiles with a line-colour edge, lines drawn for the tapped course
-   COLOUR HTU palette: white, light grey header with HTU red strip, HTU charcoal ink; charcoal outline = ready,
-          green = done, HTU red = actions, links and what needs attention
-   TYPE Archivo (variable width): condensed heavy headings like station signs, normal width for reading
-   LAYOUT laptop: header (title, program, progress) over board + sticky side panel; phone: header, board, plan, details as a bottom sheet */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141413);--ink:light-dark(#1e1e1c,#f1f0ec);--mute:light-dark(#57595f,#a9a9a3);--band:light-dark(#f5f5f4,#1e1e1c);--cob:light-dark(#1e1e1c,#f1f0ec);--act:#d7212c;--link:light-dark(#c01b26,#ff7b80);--done:light-dark(#1d7a4a,#5ec98f);--doneBg:light-dark(#e5f0e9,#1b3125);--lock:light-dark(#f2f2f1,#1f1f1d);--lockInk:light-dark(#606268,#9b9b96);--coral:light-dark(#d7212c,#ff7b72);--card:light-dark(#f5f5f4,#20201e);--line:light-dark(#dcdcda,#373734);--tile:light-dark(#fff,#1b1b1a);--onCob:light-dark(#fff,#141413);--edge:light-dark(#7c7e83,#72736e);--plan:light-dark(#e3a23b,#d99a3a);--rule:light-dark(#1e1e1c,#4a4a46);--ff:Archivo,Rubik,system-ui,sans-serif}
+   IDEA a calm academic workspace: one top bar to pick your plan, one progress card, semester cards of course tiles
+   COLOUR slate canvas and white cards; HTU crimson for actions and danger, emerald = passed, teal = studying now,
+          amber = next semester and warnings, slate/indigo = ready and what a course opens. Text uses the darker shade
+          of each colour so it stays readable (WCAG AA)
+   TYPE Archivo (variable width): condensed heavy for titles, normal width for reading; Rubik for Arabic
+   LAYOUT laptop: sticky top bar, progress card, board + sticky side panel with two tabs; phone: one column, details as a bottom sheet */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f8fafc,#111214);--surf:light-dark(#fff,#1b1c1f);--surf2:light-dark(#f1f5f9,#24262a);
+ --line:light-dark(#e2e8f0,#2c2e33);--line2:light-dark(#cbd5e1,#41444b);
+ --ink:light-dark(#0f172a,#f1f5f9);--mute:light-dark(#64748b,#94a3b8);
+ --act:light-dark(#c81e2b,#d7212c);--actH:light-dark(#a8131f,#e23a44);--link:light-dark(#b4141f,#ff8a8f);
+ --done:light-dark(#16a34a,#22c55e);--doneT:light-dark(#15803d,#4ade80);--doneBg:light-dark(#ecfdf5,#12261b);--doneLn:light-dark(#a7f3d0,#1f5135);
+ --now:light-dark(#0d9488,#2dd4bf);--nowT:light-dark(#0f766e,#5eead4);--nowBg:light-dark(#f0fdfa,#0e2826);
+ --plan:light-dark(#d97706,#f59e0b);--planT:light-dark(#b45309,#fbbf24);--planBg:light-dark(#fffbeb,#2a210f);--planLn:light-dark(#fde68a,#5c4614);
+ --ready:light-dark(#475569,#a5b4c8);--ind:light-dark(#4f46e5,#a5b4fc);
+ --lockBg:light-dark(#f1f5f9,#17181b);--lockInk:light-dark(#556274,#8f98a6);
+ --coral:light-dark(#c81e2b,#f87171);--critBg:light-dark(#fef2f2,#2a1416);--critLn:light-dark(#fecaca,#5b2328);--critT:light-dark(#991b1b,#fecaca);
+ --swoff:light-dark(#7b889c,#6b7280);
+ --sh:0 1px 3px rgb(15 23 42/.05),0 1px 2px rgb(15 23 42/.03);--r:14px;
+ --ff:Archivo,Rubik,system-ui,sans-serif;
+ /* names the script still uses */
+ --tile:var(--surf);--cob:var(--ready);--lock:var(--lockBg);--onCob:var(--surf);--card:var(--surf);--band:var(--surf2);--edge:var(--line2);
+ --cU:light-dark(#7c3aed,#a78bfa);--cC:light-dark(#0284c7,#38bdf8);--cD:light-dark(#1d4ed8,#60a5fa);--cE:light-dark(#c026d3,#e879f9);--star:light-dark(#a16207,#facc15);
+ --dz1:var(--done);--dz2:var(--plan);--dz3:light-dark(#ea580c,#fb923c);--dz4:var(--act);--dz5:light-dark(#7f1d1d,#fca5a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff);overflow-x:clip}
+html{scroll-padding-top:calc(var(--hdr,0px) + 12px)}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--ff);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-.band{background:var(--band);color:var(--ink);padding:22px 0 20px;border-top:6px solid var(--act);border-bottom:4px solid var(--rule)}
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(46px,6.4vw,80px);line-height:.9;letter-spacing:-.005em;margin:0 0 12px;font-weight:800;font-stretch:68%}
-.sub{margin:0;max-width:58ch;color:var(--ink)}
-.ttl{flex:1 1 100%}.th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.thm{display:inline-flex;align-items:center;gap:8px;min-height:40px;flex:none;margin-top:6px}.thm svg{width:18px;height:18px;flex:none}.thm .su,.thm[aria-pressed=true] .mo{display:none}.thm[aria-pressed=true] .su{display:block}.thm[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.thm[aria-pressed=true]:hover:not(:disabled){background:var(--ink)}
-.pick{display:flex;flex-wrap:wrap;gap:8px}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:3px;gap:3px}
-.seg button{border:0;background:none;color:var(--ink);border-radius:5px;padding:0 14px;min-height:40px;font-weight:500;white-space:nowrap}
-.seg button:not([aria-pressed=true]):hover{background:var(--band)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:disabled{color:var(--mute);opacity:.55;cursor:not-allowed}.seg button:disabled:hover{background:none}
-.prog{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}
-.bar{height:14px;border-radius:3px;background:light-dark(#dcdcda,#33332f);display:flex;overflow:hidden}
-.bar i{display:block;height:100%;transition:width .4s}
-.bar .d{background:var(--done)}.bar .p{background:var(--plan)}
-.nums{margin:0;white-space:nowrap}.nums b{font-size:28px;font-weight:800;font-stretch:72%;line-height:1}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:12px 0 0;padding:0;font-size:15px}
-.legend li{display:flex;align-items:center;gap:7px}
-.sw{width:18px;height:18px;border-radius:4px;display:inline-block}
-.sw.done{background:var(--done)}.sw.ready{border:2px solid var(--cob);background:var(--tile)}.sw.locked{background:var(--lock);border:1.5px dashed var(--lockInk)}.sw.next{background:var(--plan)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-.tools input{font:16px var(--ff);min-height:42px;border-radius:6px;border:1.5px solid var(--edge);padding:0 12px;width:min(260px,100%);background:var(--bg);color:var(--ink)}
-.ghost{border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;min-height:42px;padding:0 14px;font-weight:500}
-.ghost:hover:not(:disabled){background:var(--band)}.ghost:disabled{border-color:var(--edge);color:var(--mute);cursor:not-allowed}
-.ex{margin:10px 0 0;font-size:15px;color:var(--coral)}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding-top:22px;padding-bottom:40px}
-#board{position:relative}
-#wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
-#wires path{fill:none;stroke-width:2.5}
-.need{stroke:var(--coral)}.ok{stroke:var(--done)}.open{stroke:var(--cob)}.co{stroke:var(--cob);stroke-dasharray:6 5}
-.row{position:relative;z-index:1;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:14px 0}
-.row.ys{border-top:1px solid var(--line)}
-.rh{margin:0;font-size:15px;font-weight:400;line-height:1.3;color:var(--mute);background:var(--bg);align-self:start;padding-top:4px}
-.rh b{display:block;color:var(--ink);font-size:21px;font-weight:800;font-stretch:75%;line-height:1.05;margin-bottom:2px}
-.rhw{display:flex;flex-direction:column;align-items:flex-start;gap:8px;align-self:start}
-.sa{border:1.5px solid var(--cob);background:var(--tile);color:var(--cob);border-radius:6px;min-height:40px;padding:0 9px;font-size:14px;font-weight:500;white-space:nowrap}
-.sa:hover{background:color-mix(in srgb,var(--cob) 12%,var(--tile))}
-.sa[aria-pressed=true]{border-color:var(--line);color:var(--mute)}
-.sa:disabled{border-color:var(--line);color:var(--mute);background:none;cursor:not-allowed;opacity:.7}
-.sanote{margin:0;font-size:13px;line-height:1.35;color:var(--coral);max-width:104px}
-.nw{white-space:nowrap}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 .vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
-.t{position:relative;border-radius:8px;background:var(--tile);border:2px solid var(--cob);transition:opacity .2s}
-.t.done{background:var(--doneBg);border-color:var(--done);box-shadow:none}
-.t.locked{background:var(--lock);border:1.5px dashed var(--line);box-shadow:none;color:var(--lockInk)}
-.t.sel{outline:3px solid var(--ink);outline-offset:3px}
-.t.dim{background:var(--bg);border-color:var(--line);box-shadow:none}.t.dim .nm{color:var(--mute);font-weight:500}.t.dim .mt{color:var(--mute)}.t.dim .ck,.t.dim .un{opacity:.4}
-.tb{display:flex;flex-direction:column;gap:4px;width:100%;min-height:78px;text-align:left;background:none;border:0;padding:11px 40px 10px 16px;border-radius:6px}
-.nm{font-size:15px;line-height:1.18;font-weight:600;font-stretch:86%}
-.mt{font-size:13px;color:var(--mute);margin-top:auto}
-.locked .mt{color:var(--lockInk)}
-.mt em{font-style:normal;color:#fff;background:var(--act);border-radius:3px;padding:0 5px}
-.ck{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:8px}
-.ck svg{width:26px;height:26px}
-.side{display:flex;flex-direction:column;gap:18px;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-bottom:4px}
-.card{background:var(--card);border:0;border-radius:10px;padding:18px}
-.main{position:relative}#guide{display:none}
-@media (min-width:1700px){#guide{display:block;position:absolute;top:22px;bottom:40px;right:calc(100% - max(4vw,16px) + 32px);width:240px}.gmini{display:none}}
-.gi{position:sticky;top:16px}.gi h2{font-size:24px;line-height:1;margin:0 0 14px;font-weight:800;font-stretch:75%}
+.nw{white-space:nowrap}
+svg{flex:none}
+
+/* ---------- top bar ---------- */
+.topbar{position:relative;z-index:30;background:var(--surf);border-top:4px solid var(--act);border-bottom:1px solid var(--line)}
+@media (min-width:1280px){.topbar{position:sticky;top:0}}
+.tb1{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;min-height:64px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;margin:0;font-size:23px;line-height:1;font-weight:800;font-stretch:76%;white-space:nowrap}
+.brand svg{width:32px;height:32px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surf2)}
+.yr{display:flex;align-items:center;gap:7px;padding:0 2px 0 12px;font-weight:700;font-size:14px;color:var(--ink)}
+.yr input{font:700 16px var(--ff);width:3em;height:34px;border-radius:999px;border:1px solid var(--line2);padding:0 6px;text-align:center;letter-spacing:.08em;background:var(--surf);color:var(--ink)}
+.yr input::placeholder{color:var(--mute);font-weight:500}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:var(--surf);border:1px solid var(--line)}
+.seg button{border:0;background:none;border-radius:999px;padding:0 12px;min-height:32px;font-size:14px;font-weight:600;color:var(--lockInk);white-space:nowrap}
+.seg button:hover:not(:disabled):not([aria-pressed=true]){color:var(--ink);background:var(--surf2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);border-radius:10px;min-height:38px;padding:0 14px;font-weight:600;font-size:14.5px}
+.ghost:hover:not(:disabled){background:var(--surf2)}
+.ghost:disabled{color:var(--mute);cursor:not-allowed;opacity:.6}
+.ghost svg,.upb svg{width:17px;height:17px}
+.upb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--act);background:var(--act);color:#fff;border-radius:10px;min-height:38px;padding:0 16px;font-weight:700;font-size:14.5px}
+.upb:hover{background:var(--actH);border-color:var(--actH)}
+.upb[aria-busy=true]{opacity:.75;cursor:progress}
+.thm{width:38px;padding:0;border-radius:50%}
+.thm .su,.thm[aria-pressed=true] .mo{display:none}.thm[aria-pressed=true] .su{display:block}
+@media (max-width:1279px){.brand{order:1}.acts{order:2}.thm{order:3}.pick{order:4;flex-basis:100%;border-radius:18px;background:none;border:0;padding:0}}
+@media (max-width:640px){.thm{order:2;margin-left:auto}.pick{order:3}.acts{order:4;margin-left:0;flex-basis:100%}.acts .upb{flex:1;justify-content:center}}
+
+/* ---------- intro and progress card ---------- */
+.lead{padding-top:16px}
+.sub{margin:0;max-width:78ch;color:var(--mute);font-size:15px}
+.idh{margin:4px 0 0;font-size:13.5px;color:var(--mute);max-width:110ch}.idh b{color:var(--ink)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.deck{margin-top:14px;padding:16px 18px}
+.pl{margin:0 0 10px;font-size:14px;color:var(--mute)}.pl b{color:var(--ink)}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+.nums{margin:0;white-space:nowrap;font-size:15px;color:var(--mute)}.nums b{font-size:28px;font-weight:800;font-stretch:78%;color:var(--ink);margin-right:3px;line-height:1}
+.nums .nw{color:var(--nowT);font-weight:600}
+.bar{height:12px;border-radius:999px;background:var(--surf2);display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{display:block;height:100%;transition:width .4s}
+.bar i+i{box-shadow:inset 2px 0 0 var(--surf)}
+.bar .d{background:var(--done)}.bar .n{background:repeating-linear-gradient(135deg,var(--now) 0 4px,color-mix(in srgb,var(--now) 45%,var(--surf)) 4px 8px)}.bar .p{background:var(--plan)}
+.drow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.fp{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surf);border-radius:999px;min-height:34px;padding:0 12px 0 10px;font-size:14px;font-weight:600;color:var(--ink)}
+.fp:hover{background:var(--surf2)}
+.fp b{font-weight:800}
+.fp[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
+.sw.done{background:var(--done)}.sw.ready{border-radius:50%;box-shadow:inset 0 0 0 2px var(--ready);background:var(--surf)}
+.sw.locked{background:var(--lockBg);box-shadow:inset 0 0 0 1.5px var(--lockInk)}.sw.next{background:var(--plan)}
+.sw.now{background:repeating-linear-gradient(135deg,var(--now) 0 3px,var(--surf) 3px 6px);box-shadow:inset 0 0 0 1.5px var(--now)}
+.fp[aria-pressed=true] .sw.ready,.fp[aria-pressed=true] .sw.now{background-color:var(--surf)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{font:15px var(--ff);height:38px;border-radius:999px;border:1px solid var(--line2);padding:0 14px 0 36px;width:230px;color:var(--ink);background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' fill='none' stroke='%2394a3b8' stroke-width='2.2'/%3E%3Cpath d='M16 16l4.5 4.5' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 12px 50%/17px}
+.tools input::placeholder{color:var(--mute)}
+.ex{margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--planBg);border:1px solid var(--planLn);color:var(--planT);font-size:14px;font-weight:500}
+.dsw{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 28px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hnr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;flex:1 1 420px}
+.swl{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:38px;color:var(--ink);line-height:1.3}
+.shr{font-weight:500;color:var(--ink)}
+input[role=switch]{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:40px;height:22px;border-radius:999px;cursor:pointer;background-color:var(--swoff);background-image:radial-gradient(circle,#fff 0 7.5px,transparent 8.5px);background-size:22px 22px;background-repeat:no-repeat;background-position:0 50%;transition:background-position .18s,background-color .18s}
+input[role=switch]:checked{background-color:var(--done);background-position:18px 50%}
+.hnl{color:var(--link);font-size:14px;font-weight:600;text-underline-offset:2px}
+.hnh{margin:0;flex-basis:100%;font-size:13.5px;color:var(--mute);max-width:80ch;padding-left:50px}
+.under{display:grid;gap:8px;margin-top:10px}
+.uph{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);max-width:100ch}.uph svg{width:17px;height:17px;margin-top:1px;color:var(--ind)}.uph b{color:var(--ink)}
+.pdfmsg{margin:0;font-size:14.5px;border-radius:12px;padding:10px 14px;background:var(--doneBg);border:1px solid var(--doneLn);max-width:90ch}
+.pdfmsg.bad{background:var(--critBg);border-color:var(--critLn);color:var(--critT)}
+
+/* ---------- guide ---------- */
+#guide{display:none}
+body.pre .gmini{display:none!important}
+@media (min-width:1800px){body:not(.pre) #guide{display:block;position:absolute;top:18px;bottom:40px;right:calc(100% - clamp(16px,3vw,32px) + 28px);width:250px}.gmini{display:none!important}}
+.gi{position:sticky;top:calc(var(--hdr,0px) + 16px);background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 10px 10px}
+.gi h2{font-size:19px;line-height:1.1;margin:0 8px 10px;font-weight:800;font-stretch:78%}
 .gsteps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.gs{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 8px;color:var(--ink);font:inherit;cursor:pointer}
-.gs:hover{background:var(--band)}
-.gn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1}
-.gn svg{width:16px;height:16px}
+.gs{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 8px;color:var(--ink);font:inherit;cursor:pointer}
+.gs:hover{background:var(--surf2)}
+.gn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-weight:700;font-size:13.5px;line-height:1;color:var(--lockInk);background:var(--surf)}
+.gn svg{width:15px;height:15px}
 .gs[aria-current=step] .gn{background:var(--act);border-color:var(--act);color:#fff}
-.gs.dn .gn{background:var(--done);border-color:var(--done);color:var(--bg)}
-.gt{display:block;font-weight:700;line-height:1.25;padding-top:4px}.gs.dn .gt{color:var(--mute)}
-.gd{display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:3px}
-.gmini{margin:12px 0 0;max-width:58ch}.gmini summary{cursor:pointer;font-weight:700;color:var(--link);padding:4px 0}
-.gmini summary span{color:var(--mute);font-weight:400}.gmini .gsteps{margin-top:8px}
-.card h2{font-size:26px;line-height:1;margin:0 0 8px;font-weight:800;font-stretch:75%}
-.code{color:var(--mute);font-size:14px;margin:0 0 10px}
-.pill{display:inline-block;border-radius:4px;padding:2px 9px;font-size:14px;font-weight:500;margin-bottom:8px}
-.pill.done{background:var(--doneBg);color:var(--done)}.pill.ready{background:color-mix(in srgb,var(--cob) 16%,transparent);color:var(--cob)}.pill.locked{background:var(--lock);color:var(--lockInk)}
-.card h3{font-size:15px;margin:16px 0 6px;color:var(--mute);font-weight:500}
-.ls{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.ls li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
-.ls svg{flex:none;width:20px;height:20px;margin-top:2px}
-.lk{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.btn{min-height:44px;border-radius:6px;padding:0 16px;border:2px solid var(--act);background:var(--act);color:#fff;font-weight:500}
-.btn.alt{background:none;color:var(--link)}
-.hint{margin:0;color:var(--mute)}
+.gs.dn .gn{background:var(--done);border-color:var(--done);color:#fff}
+.gt{display:block;font-weight:700;font-size:14.5px;line-height:1.25;padding-top:4px}.gs.dn .gt{color:var(--mute)}
+.gd{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
+.gmini{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:0 12px;max-width:640px}
+.gmini summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;list-style:none}
+.gmini summary::-webkit-details-marker{display:none}
+.gmini summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .15s}
+.gmini[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.gmini summary span{color:var(--mute);font-weight:500}.gmini .gsteps{padding-bottom:10px}
+
+/* ---------- board ---------- */
+.main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding-top:18px;padding-bottom:40px}
+#board{position:relative;isolation:isolate}
+#wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+#wires path{fill:none;stroke-width:2.25;stroke-linecap:round}
+.need{stroke:var(--coral)}.ok{stroke:var(--done)}.open{stroke:var(--ind)}.co{stroke:var(--ind);stroke-dasharray:6 5}
+.src,.pst,.key{position:relative;z-index:1}
+.src{margin:0 0 12px;padding:12px 16px;border-radius:var(--r);background:var(--doneBg);border:1px solid var(--doneLn);font-size:14px}
+.srh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.src h2{display:flex;align-items:center;gap:8px;font-size:16px;margin:0;font-weight:800;font-stretch:84%;line-height:1.2;color:var(--doneT)}
+.src h2 svg{width:18px;height:18px}
+.srs{margin:0;flex:1 1 300px}
+.src .m{margin:0 0 0 auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.srl{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--doneLn);list-style:none;display:grid;gap:4px}
+.srl li{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;padding:10px 16px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);font-size:13.5px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:5px;height:16px;border-radius:3px;display:inline-block}
+.key .rl{margin-left:auto}
+.row{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px 16px;margin:0 0 12px}
+.row::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.row.plr{padding-top:12px;padding-bottom:12px}
+.rhw{display:flex;flex-direction:column;align-items:flex-start;gap:10px;align-self:start}
+.rh{margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:var(--mute)}
+.rh b{display:block;color:var(--ink);font-size:19px;font-weight:800;font-stretch:78%;line-height:1.1;margin-bottom:2px}
+.sa{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);border-radius:999px;min-height:32px;padding:0 11px 0 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.sa svg{width:14px;height:14px}
+.sa:hover:not(:disabled){background:var(--surf2)}
+.sa[aria-pressed=true]{color:var(--lockInk)}
+.sa:disabled{color:var(--mute);cursor:not-allowed;opacity:.6}
+.sanote{margin:0;font-size:12.5px;line-height:1.35;color:var(--coral);max-width:120px}
+.plc{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0;font-size:14px;color:var(--mute)}
+.plc+.tiles{margin-top:10px}
+.chip{border:1px solid var(--line2);background:var(--surf);border-radius:999px;min-height:34px;padding:0 14px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.chip:hover{background:var(--surf2)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.t{position:relative;border-radius:12px;background:var(--surf);border:1px solid var(--line2);box-shadow:var(--sh);transition:box-shadow .15s;scroll-margin-top:calc(var(--hdr,0px) + 12px)}
+.t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:12px 0 0 12px;background:var(--cat,transparent)}
+.t:hover{box-shadow:0 4px 14px rgb(15 23 42/.09)}
+.t.done{background:var(--doneBg);border-color:var(--doneLn)}
+.t.now{border:1.5px dashed var(--now)}
+.t.locked{background:var(--lockBg);border-color:var(--line);box-shadow:none;color:var(--lockInk)}
+.t.sel{outline:2.5px solid var(--ink);outline-offset:2px}
+.t.dim{box-shadow:none}.t.dim .tb,.t.dim .ck{opacity:.36}.t.dim::before{opacity:.3}
+.tb{display:flex;flex-direction:column;gap:6px;width:100%;min-height:86px;text-align:left;background:none;border:0;padding:12px 40px 11px 16px;border-radius:12px;color:inherit}
+.nm{font-size:14.5px;line-height:1.22;font-weight:650;font-stretch:90%}
+.locked .nm{font-weight:550}
+.mt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;font-size:12.5px;color:var(--mute);margin-top:auto}
+.locked .mt{color:var(--lockInk)}
+.mt em{font-style:normal;font-size:12px;font-weight:700;color:var(--planT);background:var(--planBg);border:1px solid var(--planLn);border-radius:999px;padding:0 6px;line-height:17px}
+.nowt{font-style:normal;font-size:12px;font-weight:700;color:var(--nowT);background:var(--nowBg);border:1px solid color-mix(in srgb,var(--now) 45%,transparent);border-radius:999px;padding:0 6px;line-height:17px}
+.fl{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--act);border-radius:999px;padding:0 6px;line-height:18px;white-space:nowrap}
+.pk{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:0 6px;line-height:17px;vertical-align:1px}
+.pk.hnc{box-shadow:inset 0 0 0 1.5px currentColor}
+.pk.hnd{background:var(--ink);color:var(--surf)}
+.ck{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;display:grid;place-items:center;border-radius:10px}
+.ck:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ck svg{width:24px;height:24px}
+.un{display:flex;gap:2px;align-items:center;color:var(--star);font-size:12px;font-weight:700;line-height:1}
+.un svg{width:12px;height:12px}
+.locked .un{opacity:.75}
+.rnote{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--planT);background:var(--planBg);border:1px solid var(--planLn);border-radius:10px;padding:8px 10px}.rnote b{font-weight:700}
+.msg{max-width:64ch;padding:22px 24px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.msg h2{font-size:26px;margin:0 0 8px;font-weight:800;font-stretch:78%;line-height:1.1}.msg p{margin:0;color:var(--mute)}
+body.pre .dsw{margin-top:0;padding-top:0;border-top:0}
+body.pre .prog,body.pre .drow,body.pre .side,body.pre #barM,body.pre #deg,body.pre #maj,body.pre #planLine{display:none}
+
+/* ---------- Pearson status card ---------- */
+.pst{margin:0 0 12px;padding:16px 18px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);container-type:inline-size}
+.psth{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 14px}
+.pst h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:21px;margin:0;font-weight:800;font-stretch:78%;line-height:1.15}
+.pq{font-size:12.5px;font-weight:700;font-stretch:100%;border-radius:999px;padding:2px 10px;background:var(--surf2);color:var(--lockInk)}
+.pgrid{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(0,1.05fr) minmax(0,1.45fr);gap:20px;align-items:start}
+@container (max-width:760px){.pgrid{grid-template-columns:170px minmax(0,1fr)}.pright{grid-column:1/-1}}
+@container (max-width:470px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.gauge{text-align:center;line-height:1.2;padding-top:2px}
+.gauge svg{width:160px;height:92px;display:block;margin:0 auto;color:var(--ink)}
+.rp{display:inline-block;margin-top:6px;border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:800}
+.rp0{background:var(--doneBg);color:var(--doneT)}.rp1{background:var(--planBg);color:var(--planT)}.rp2{background:light-dark(#fff7ed,#2b1a0e);color:light-dark(#c2410c,#fdba74)}.rp3{background:var(--critBg);color:var(--critT)}.rp4{background:var(--act);color:#fff}
+.gauge small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.lvl{display:grid;gap:14px}
+.lvl>div p{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap}
+.lvl>div p span{color:var(--mute);font-size:13px}
+.pbar{height:10px;border-radius:999px;background:var(--surf2);display:flex;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.pbar i{display:block;height:100%}.pbar .d{background:var(--done)}.pbar .n{background:repeating-linear-gradient(135deg,var(--now) 0 4px,var(--nowBg) 4px 8px)}
+.ptime{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;font-weight:600}.ptime svg{width:17px;height:17px;margin-top:1px;color:var(--planT)}
+.pnote{margin:0;font-size:13px;color:var(--mute)}
+.pfoot{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.whyb{border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--wcb) 8%,var(--surf));border:1px solid color-mix(in srgb,var(--wcb) 30%,var(--surf))}
+.whyb h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px}
+.why li{display:grid;grid-template-columns:10px minmax(0,1fr);gap:8px;align-items:start}
+.why li::before{content:'';width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--wc,var(--mute))}
+.rl{border:0;background:none;padding:0 2px;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:2px;font-family:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.rl.ar::after{content:' →'}
+.pst details{margin-top:10px;font-size:13.5px;color:var(--mute)}
+.pst summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);list-style:none}
+.pst summary::-webkit-details-marker{display:none}
+.pst summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
+.pst details[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.pst details p{margin:4px 0 0}
+.fq{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf)}
+.fq h3{margin:0 0 4px;font-size:14.5px;font-weight:800}.fq p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.fq ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fq li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font-size:14px}
+.fq small{color:var(--mute);font-size:12.5px}
+.fq .seg button{min-height:30px;font-size:13px;padding:0 10px}
+.hn2{display:inline-flex;align-items:center;gap:10px;min-height:40px;margin-top:10px;font-weight:600;font-size:14.5px;cursor:pointer;line-height:1.3;max-width:100%}
+#pstT:focus,#pearList:focus{outline:none}#pstT:focus-visible,#pearList:focus-visible{outline:2px solid var(--ind);outline-offset:4px;border-radius:6px}
+
+/* ---------- side panel ---------- */
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--hdr,0px) + 16px);align-self:start;max-height:calc(100vh - var(--hdr,0px) - 32px);overflow:auto;padding:2px 2px 6px}
+.stabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;flex:none}
+.stabs button{border:0;background:none;border-radius:9px;min-height:36px;padding:0 8px;font-weight:600;font-size:14px;color:var(--lockInk);white-space:nowrap}
+.stabs button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh)}
+@media (min-width:1020px){.side[data-tab=plan] #detail,.side[data-tab=detail] #plan{display:none}}
+.side .card{padding:18px}
+.card h2{font-size:23px;line-height:1.1;margin:0 0 6px;font-weight:800;font-stretch:78%}
+.code{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.pill.done{background:var(--doneBg);color:var(--doneT)}.pill.ready{background:color-mix(in srgb,var(--ind) 10%,var(--surf));color:var(--ind)}
+.pill.locked{background:var(--lockBg);color:var(--lockInk);box-shadow:inset 0 0 0 1px var(--line)}.pill.now{background:var(--nowBg);color:var(--nowT);box-shadow:inset 0 0 0 1px var(--now)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--surf2);color:var(--ink)}.tag.man{background:var(--critBg);color:var(--critT)}
+.dmsg{margin:0;font-size:14.5px}
+.card h3{font-size:14.5px;margin:18px 0 8px;font-weight:800}
+.ls{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.ls li{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}
+.ls svg{width:18px;height:18px;margin-top:2px}
+.lk{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;color:inherit}
+.lk:hover{text-decoration-color:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.og{display:inline-flex;align-items:center;gap:6px}.og small{color:var(--mute);font-size:12.5px}
+.cg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--surf);border-radius:999px;min-height:32px;padding:3px 12px;font-size:13.5px;font-weight:600;text-decoration:none;text-align:left}
+.cg::after{content:'→';color:var(--ind);font-weight:700}
+.cg:hover{background:var(--surf2)}
+.cg.dn{background:var(--doneBg);border-color:var(--doneLn)}
+.btns{display:grid;gap:8px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;padding:0 16px;border:1px solid var(--act);background:var(--act);color:#fff;font-weight:700}
+.btn:hover{background:var(--actH);border-color:var(--actH)}
+.btn svg{width:17px;height:17px}
+.btn.alt{background:var(--surf);color:var(--ink);border-color:var(--line2)}.btn.alt:hover{background:var(--surf2)}
+.hint{margin:0;color:var(--mute);font-size:14.5px}
 .close{display:none}
 .opts{font-size:14px}
-.opts li{display:block;padding:6px 0;border-bottom:1px solid var(--line)}
+.opts li{display:block;padding:7px 0;border-bottom:1px solid var(--line)}
 .opts small{display:block;color:var(--mute)}
-.pc .seg{background:var(--tile);border-color:var(--edge)}
-.pc .seg button{color:var(--ink);padding:0 11px}
-.pc .seg button[aria-pressed=true]{background:var(--cob);color:var(--onCob)}
-.tg{display:flex;align-items:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
-.step{display:inline-flex;align-items:center;border:1.5px solid var(--edge);border-radius:6px;overflow:hidden}
-.step button{width:44px;height:42px;border:0;background:var(--tile);font-size:20px}
-.step output{min-width:44px;text-align:center;font-weight:700;font-size:18px}
-.plist{list-style:none;margin:10px 0 0;padding:0}
-.plist label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
-.plist input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--coral)}
-.plist small{grid-column:2/4;color:var(--mute);font-size:13px}
-.plist b{font-weight:500;white-space:nowrap}
-.tot{margin:12px 0 0;font-size:17px}.tot b{font-size:24px}
-.warn{color:var(--coral);font-size:15px;margin:8px 0 0}
+.note{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.note.rule{color:var(--planT);background:var(--planBg);border:1px solid var(--planLn);border-radius:10px;padding:8px 10px}
+.att{margin:10px 0 0;font-size:13.5px;color:var(--mute)}.att b{color:var(--ink);font-weight:600}
+/* planner */
+.tg{display:flex;align-items:center;gap:10px;margin:10px 0 4px;flex-wrap:wrap;font-weight:600;font-size:14.5px}
+.tg small{color:var(--mute);font-weight:500;font-size:14px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--surf)}
+.step button{width:38px;height:36px;border:0;background:none;font-size:19px;line-height:1;color:var(--ink)}
+.step button:hover{background:var(--surf2)}
+.step output{min-width:30px;text-align:center;font-weight:800;font-size:16px}
+.sm{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;margin:6px 0 0;min-height:40px;cursor:pointer}
+.meter{margin:12px 0 6px;padding:12px 14px;border-radius:12px;background:var(--surf2)}
+.mbar{height:8px;border-radius:999px;background:var(--surf);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.mbar i{display:block;height:100%;background:var(--plan);border-radius:999px;transition:width .3s}
+.mbar.over i{background:var(--act)}
+.tot{margin:8px 0 0;font-size:14px;color:var(--lockInk)}.tot b{font-size:21px;color:var(--ink);font-weight:800}
+.plist{list-style:none;margin:6px 0 0;padding:0}
+.plist label{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:3px 10px;align-items:start;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+.plist input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--act)}
+.plist .pnm{font-weight:600;font-size:14.5px;line-height:1.3}
+.plist .pr{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.cp{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--surf2);color:var(--ink);white-space:nowrap;line-height:18px}
+.cp.op{background:color-mix(in srgb,var(--star) 12%,var(--surf));color:light-dark(#854d0e,#facc15)}
+.plist small{grid-column:2/4;color:var(--mute);font-size:12.5px}
+.wbox{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--planBg);border:1px solid var(--planLn);display:grid;gap:6px}
+.warn{margin:0;color:var(--planT);font-size:14px;font-weight:500}
 .empty{color:var(--mute);margin:10px 0 0}
 #barM{display:none}
-.foot{border-top:1px solid var(--line);padding-top:22px;padding-bottom:36px;color:var(--mute);font-size:15px}
-.foot p{margin:0 0 8px;max-width:80ch}
-.foot a{color:var(--link)}
-.yr{display:flex;align-items:center;gap:8px;font-weight:500;flex-wrap:wrap}
-.yr select{font:16px var(--ff);min-height:44px;border-radius:6px;border:1.5px solid var(--edge);padding:0 10px;background:var(--bg);color:var(--ink);max-width:100%}
-.pl{margin:12px 0 0;font-size:15px;color:var(--mute)}.pl b{color:var(--ink)}
-.plc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:15px;color:var(--mute)}
-.chip{border:1.5px solid var(--edge);background:var(--tile);border-radius:6px;min-height:40px;padding:0 14px;font-size:15px}
-.chip[aria-pressed=true]{background:var(--cob);color:var(--onCob);border-color:var(--cob)}
-.yr input{font:700 18px var(--ff);width:3.4em;min-height:44px;border-radius:6px;border:1.5px solid var(--edge);padding:0 8px;text-align:center;letter-spacing:.08em;background:var(--bg);color:var(--ink)}
-.yr input::placeholder{color:light-dark(#8d989f,#66737c);font-weight:500}
-.idh{margin:0;flex-basis:100%;font-size:14px;color:var(--mute)}
-.idh b{color:var(--ink)}
-.key{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 6px;padding:10px 0 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
-.key span{display:inline-flex;align-items:center;gap:7px}
-.key i{width:22px;height:10px;border-radius:3px;display:inline-block}
-.key .st{width:auto;height:auto;border-radius:0}
-:root{--cU:light-dark(#6d5f00,#c2ad3c);--cC:light-dark(#0d4a52,#3a9aa5);--cD:light-dark(#127e9b,#4cb6d4);--cE:light-dark(#22702a,#5bbf63);--star:light-dark(#c98a00,#ffc94a)}
-.t::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:6px 0 0 6px;background:var(--cat,transparent)}
-.t.dim::before{opacity:.33}
-.un{display:flex;gap:2px;align-items:center;color:var(--star);font-size:13px;font-weight:700;line-height:1}
-.un svg{width:13px;height:13px;flex:none}
-.locked .un{opacity:.7}
-.pk{display:inline-block;font-size:13px;font-weight:700;border-radius:5px;padding:0 5px;line-height:17px;vertical-align:1px;margin-left:2px}
-.pk.hnc{border:1.5px solid currentColor}
-.pk.hnd{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink)}
-.msg{max-width:60ch;padding:8px 0 40px}.msg h2{font-size:30px;margin:0 0 8px;font-weight:800;font-stretch:75%;line-height:1.05}
-body.pre .prog,body.pre .legend,body.pre .tools,body.pre .side,body.pre #barM,body.pre #deg,body.pre #maj{display:none}
-.note{margin:10px 0 0;font-size:15px;color:var(--mute)}
-.up{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex-basis:100%;margin-top:6px}
-.upb{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--act);background:var(--act);color:#fff;border-radius:6px;min-height:44px;padding:0 16px;font-weight:600}
-.upb:hover{background:color-mix(in srgb,var(--act) 85%,#000);border-color:color-mix(in srgb,var(--act) 85%,#000)}
-.upb svg{width:18px;height:18px;flex:none}
-.upb[aria-busy=true]{opacity:.75;cursor:progress}
-.uph{font-size:14px;color:var(--mute);max-width:54ch;line-height:1.4}
-.hnr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex-basis:100%;margin-top:6px}.hn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 12px;border:1.5px solid var(--ink);border-radius:8px;cursor:pointer;font-weight:500;color:var(--ink);background:var(--bg);line-height:1.3;transition:background .15s,border-color .15s}.hn:hover{background:color-mix(in srgb,var(--done) 7%,var(--bg))}.hn input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--done)}.hn svg{width:18px;height:18px;flex:none}.hn:has(input:checked){background:var(--doneBg);color:var(--ink);border-color:var(--done)}.hn:has(input:checked) svg{color:var(--done)}.hn:has(input:focus-visible){outline:3px solid var(--coral);outline-offset:3px}.hn .lo,.hn:has(input:checked) .lc{display:none}.hn:has(input:checked) .lo{display:block}.hnl{color:var(--link);font-size:14px;text-decoration:underline;text-underline-offset:2px}.hnh{margin:0;flex-basis:100%;font-size:13.5px;color:var(--mute);max-width:72ch}.hn2{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;padding:8px 14px;border:1.5px solid var(--cob);border-radius:12px;color:var(--ink);font-weight:500;cursor:pointer;width:fit-content;max-width:100%;line-height:1.3}#pstT:focus,#pearList:focus{outline:none}#pstT:focus-visible,#pearList:focus-visible{outline:2px solid var(--cob);outline-offset:4px;border-radius:6px}.hn2:hover{background:var(--card)}.hn2 input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--cob)}
-.shr{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px;cursor:pointer;flex-basis:100%}.shr input{width:20px;height:20px;flex:none;accent-color:var(--cob)}
-.pdfmsg{margin:12px 0 0;font-size:15px;border-radius:0 4px 4px 0;padding:10px 12px;background:var(--bg);border-left:4px solid var(--done);max-width:82ch}
-.pdfmsg.bad{color:light-dark(#8a1c0b,#ffb39a);border-left-color:var(--coral)}
-.src{position:relative;z-index:1;border:0;border-left:4px solid var(--done);background:var(--doneBg);border-radius:0 4px 4px 0;padding:12px 14px;margin:0 0 12px;font-size:15px}
-.src h2{font-size:20px;margin:0 0 4px;font-weight:800;font-stretch:78%;line-height:1.1}.src p{margin:0 0 4px}.src p:last-child{margin:0}.src .m{color:var(--mute);font-size:14px}
-.rnote{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--mute);border-left:3px solid var(--done);padding:2px 0 2px 10px}.rnote b{color:var(--ink);font-weight:500}
-.sm{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0 0;min-height:44px;cursor:pointer}.sm input{width:20px;height:20px;flex:none;accent-color:var(--cob)}
-.note.rule{border-left:3px solid var(--done);padding-left:10px}
-.t.now{background:var(--tile);border:2px dashed var(--done);box-shadow:none}
-.nowt{font-style:normal;font-size:12px;font-weight:700;color:var(--bg);background:var(--done);border-radius:5px;padding:0 5px;margin-left:2px}
-.pill.now{background:var(--doneBg);color:var(--done);outline:1.5px dashed var(--done)}
-.sw.now{background:repeating-linear-gradient(135deg,var(--done) 0 3px,var(--tile) 3px 6px)}
-.bar .n{background:repeating-linear-gradient(135deg,var(--done) 0 4px,color-mix(in srgb,var(--done) 45%,transparent) 4px 8px)}
-:root{--dz1:var(--done);--dz2:light-dark(#9a6b00,#ffd166);--dz3:light-dark(#ad4b07,#ffab5c);--dz4:var(--coral);--dz5:light-dark(#9e1018,#ff8f8f)}
-.rbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px}.rbtn svg{width:18px;height:18px;flex:none}
-.fl{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--act);border-radius:3px;padding:0 5px;margin-left:2px;white-space:nowrap}
-.att{margin:8px 0 0;font-size:14px;color:var(--mute)}.att b{color:var(--ink);font-weight:500}
-.pst{position:relative;z-index:1;border:1px solid var(--line);border-top:4px solid var(--rule);background:var(--tile);border-radius:0 0 6px 6px;padding:14px 16px;margin:0 0 12px}
-.pst h2{font-size:22px;margin:0 0 10px;font-weight:800;font-stretch:75%;line-height:1.1}.pst h2 .pq{font-size:13px;font-weight:400;font-stretch:100%;color:var(--mute);margin-left:4px;white-space:nowrap}.pst h3{font-size:15px;margin:14px 0 6px;font-weight:500}
-.pgrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 22px;align-items:center}
-.gauge{text-align:center;line-height:1.2}.gauge svg{width:150px;height:86px;display:block;margin:0 auto;color:var(--ink)}
-.gauge b{display:block;font-size:15px;color:var(--gc)}.gauge small{color:var(--mute);font-size:13px}
-.lvl{display:grid;gap:12px}
-.lvl p{margin:0 0 5px;font-size:15px;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
-.lvl p span{color:var(--mute);font-size:14px}
-.pbar{height:10px;border-radius:6px;background:var(--lock);display:flex;overflow:hidden}
-.pbar i{display:block;height:100%}.pbar .d{background:var(--done)}.pbar .n{background:repeating-linear-gradient(135deg,var(--done) 0 4px,var(--doneBg) 4px 8px)}
-.pnote{margin:0;font-size:14px;color:var(--mute)}
-.why{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
-.why li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;align-items:start}
-.why li::before{content:'';width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--wc,var(--mute))}
-.rl{border:0;background:none;padding:0 2px;color:var(--link);text-decoration:underline;text-underline-offset:2px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
-.pst details{margin-top:8px;font-size:14px;color:var(--mute)}.pst summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
-.pst details p{margin:4px 0 0}
-.fq{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.fq h3{margin-top:0}.fq p{margin:0 0 10px;font-size:14px;color:var(--mute);max-width:82ch}
-.fq ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fq li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:15px}.fq small{color:var(--mute);font-size:13px}
-.rules{border:0;padding:0;margin:0 0 0 auto;inset:0 0 0 auto;height:100%;max-height:100%;width:min(660px,100%);max-width:100%;background:var(--bg);color:var(--ink);overflow:auto;box-shadow:-10px 0 34px rgb(0 0 0/.3)}
-.rules::backdrop{background:rgb(14 20 26/.5)}
-.rules .rhd{position:sticky;top:0;z-index:2;background:var(--band);color:var(--ink);border-top:6px solid var(--act);border-bottom:4px solid var(--rule);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rules .rhd h2{margin:0;font-size:28px;line-height:1;font-weight:800;font-stretch:72%}
-.rules .rx{border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;min-height:44px;min-width:44px;font-size:24px;line-height:1}
-.rules .rb{padding:14px 18px 30px}
-.rules .rb>p{margin:0 0 12px;color:var(--mute);font-size:15px}
-.rules details{border:1px solid var(--line);border-radius:6px;margin:0 0 10px;background:var(--tile);scroll-margin-top:84px}
-.rules summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:17px;min-height:50px;display:flex;align-items:center;gap:10px;list-style:none}
-.rules summary::-webkit-details-marker{display:none}
-.rules summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--mute)}
-.rules details[open] summary::after{content:'–'}
-.rules .rc{padding:0 14px 14px;font-size:15px}
-.rules .rc ul{margin:0;padding-left:18px;display:grid;gap:7px}
-.rules .rc p{margin:8px 0}
-.rules table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 8px}
-.rules th,.rules td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.rules th{color:var(--mute);font-weight:500}
-.rules .art{color:var(--mute);font-size:13px;white-space:nowrap}
-.rules .plh h3{margin:16px 0 2px;font-size:15px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.rules .plh h3 span{color:var(--mute);font-weight:400;font-size:14px}
-.rules .rc .plv{list-style:none;margin:4px 0 8px;padding:0;display:block}
-.plv li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.plv .pn{font-weight:500}.plv .pc{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
-.plv small{color:var(--mute);font-size:13px}
-.ps{justify-self:end;align-self:center;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;white-space:nowrap}
-.ps.ok{background:var(--doneBg);color:var(--done)}.ps.nw{outline:1.5px dashed var(--done);outline-offset:-1.5px;color:var(--done)}.ps.bad{background:var(--act);color:#fff}
-.plh{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.rules .rsrc{font-size:14px;color:var(--mute)}.rules a{color:var(--link)}
-@media (max-width:600px){.pgrid{grid-template-columns:minmax(0,1fr)}.rules .rhd h2{font-size:19px}}
+
+/* ---------- Rules drawer ---------- */
+.rules{border:0;padding:0;margin:0 0 0 auto;inset:0 0 0 auto;height:100%;max-height:100%;width:min(720px,100%);max-width:100%;background:var(--bg);color:var(--ink);overflow:auto;box-shadow:-12px 0 40px rgb(15 23 42/.22)}
+.rules::backdrop{background:rgb(15 23 42/.45)}
+.rhd{position:sticky;top:0;z-index:2;background:var(--surf);border-top:4px solid var(--act);border-bottom:1px solid var(--line);padding:16px 20px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.rhd h2{margin:0;font-size:25px;line-height:1.1;font-weight:800;font-stretch:78%}
+.rsub{margin:2px 0 0;color:var(--mute);font-size:14px}
+.rx{grid-column:2;grid-row:1/3;align-self:start;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--surf);color:var(--ink);font-size:22px;line-height:1}
+.rx:hover{background:var(--surf2)}
+.rtabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding:4px;margin-top:12px;background:var(--surf2);border:1px solid var(--line);border-radius:12px}
+.rtabs button{border:0;background:none;border-radius:9px;min-height:36px;padding:0 10px;font-weight:600;font-size:14px;color:var(--lockInk);white-space:nowrap}
+.rtabs button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh)}
+.rb{padding:16px 20px 32px}
+.rintro{margin:0 0 14px;color:var(--mute);font-size:14px}.rintro a,.rules a{color:var(--link)}
+.rs{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;margin:0 0 12px}
+.rs h3{margin:0 0 10px;font-size:18px;line-height:1.2;font-weight:800;font-stretch:84%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.rs h3 .art{font-family:var(--ff);font-stretch:100%}
+.rs ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px}
+.rs p{margin:8px 0;font-size:14.5px}
+.rs table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+.rs th,.rs td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}.rs th{color:var(--mute);font-weight:600;font-size:13px}
+.art{color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap}
+.crit{background:var(--critBg);border-color:var(--critLn)}
+.crit h3{color:var(--critT)}
+.crit ul{list-style:none;padding:0;gap:10px}
+.crit li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.ic{width:28px;height:28px;border-radius:50%;background:var(--act);color:#fff;display:grid;place-items:center}.ic svg{width:15px;height:15px}
+.crit .art{color:var(--critT)}
+.rs .gscale{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0!important;margin:4px 0 14px!important}
+.gscale li{display:flex;align-items:baseline;gap:8px;border-radius:12px;padding:8px 14px;font-size:14px;background:var(--surf2)}
+.gscale b{font-size:18px;font-weight:800;font-stretch:84%}.gscale span{color:var(--lockInk)}.gscale strong{font-weight:800}
+.gscale .gD{background:var(--doneBg)}.gscale .gD b{color:var(--doneT)}.gscale .gM b{color:var(--ind)}.gscale .gU{background:var(--critBg)}.gscale .gU b{color:var(--critT)}
+.plh{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.plh>p{font-size:14px;margin:6px 0}
+.plh h3{margin:16px 0 6px;font-size:15px;font-weight:800;font-stretch:100%;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.plh h3 span{color:var(--mute);font-weight:500;font-size:13px}
+.plhd,.plv li{display:grid;grid-template-columns:minmax(0,1fr) 92px 76px 116px;gap:2px 10px;align-items:center}
+.plhd{padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line)}
+.plv{list-style:none;margin:0 0 10px;padding:0!important;display:block!important}
+.plv li{grid-template-areas:"n t c s" "m t c s";padding:9px 10px;border-bottom:1px solid var(--line)}
+.plv .pn{grid-area:n;font-weight:600;font-size:14px}.plv small{grid-area:m;color:var(--mute);font-size:12.5px}
+.plv .ty{grid-area:t}.plv .pc{grid-area:c;font-size:13px;color:var(--lockInk);white-space:nowrap}.plv li>:last-child{grid-area:s;justify-self:start}
+.ty{justify-self:start;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--surf2);color:var(--lockInk);white-space:nowrap}.ty.m{background:var(--critBg);color:var(--critT)}
+.ps{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ps.ok{background:var(--doneBg);color:var(--doneT)}.ps.nw{background:var(--nowBg);color:var(--nowT);box-shadow:inset 0 0 0 1px var(--now)}.ps.bad{background:var(--act);color:#fff}
+.rsrc{font-size:13.5px;color:var(--mute)}
+
+/* ---------- footer ---------- */
+.foot{padding-top:8px;padding-bottom:40px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 22px;color:var(--mute);font-size:13.5px}
+.fgrid h2{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ink)}
+.fgrid p{margin:0;padding:9px 0;border-top:1px solid var(--line);max-width:80ch}
+.fgrid h2+p,.fgrid h2+p:empty+p{border-top:0}
+.fgrid p:empty{display:none}
+.fgrid a{color:var(--link)}
+
+/* ---------- smaller screens ---------- */
+@media (max-width:760px){.fgrid{grid-template-columns:1fr}.fgrid>div+div{margin-top:8px}}
 @media (max-width:1019px){
 .main{grid-template-columns:minmax(0,1fr)}
-.side{position:static;max-height:none;overflow:visible}
-#detail{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:72vh;overflow:auto;border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgb(0 0 0/.25);transform:translateY(105%);transition:transform .25s;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.side{position:static;max-height:none;overflow:visible;padding:0}
+.stabs{display:none}
+#detail{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:75vh;overflow:auto;border:0;border-top:4px solid var(--act);border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgb(15 23 42/.25);transform:translateY(105%);transition:transform .25s;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #detail.open{transform:none}
 #detail:not(.open) *{visibility:hidden}
-.close{display:block;position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
-#barM{display:flex;position:sticky;bottom:0;z-index:10;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#1e1e1c,#2a2a27);color:#f1f0ec;border-top:3px solid var(--act);padding:8px max(4vw,16px);font-size:15px}
-#barM button{background:#fff;color:#1e1e1c;border:0;border-radius:6px;min-height:40px;padding:0 14px;font-weight:500}
+#detail h2{padding-right:44px}
+.close{display:grid;place-items:center;position:absolute;right:10px;top:10px;width:40px;height:40px;border:1px solid var(--line2);border-radius:50%;background:var(--surf);font-size:22px;line-height:1}
+#barM{display:flex;position:sticky;bottom:0;z-index:35;justify-content:space-between;align-items:center;gap:10px;background:light-dark(#0f172a,#24262a);color:#f1f5f9;border-top:3px solid var(--act);padding:8px clamp(16px,3vw,32px);font-size:14.5px}
+#barM button{background:#fff;color:#0f172a;border:0;border-radius:999px;min-height:38px;padding:0 16px;font-weight:700}
 }
-@media (max-width:600px){
-.row{grid-template-columns:minmax(0,1fr);gap:8px}
-.rh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rh b{display:inline;font-size:20px}
-.rhw{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.sanote{max-width:none;flex-basis:100%}
-.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-.prog{grid-template-columns:minmax(0,1fr) auto;margin-top:14px}
-.band{padding:16px 0 14px}
-.sub{font-size:15px}
-.top{gap:12px}
-.seg button{padding:0 11px;min-height:40px}
-.legend{gap:6px 14px;font-size:14px;margin-top:10px}
-.nums b{font-size:19px}
-.tools{flex-wrap:nowrap;margin-top:12px}
-.tools input{flex:1;width:auto}
-.ghost{padding:0 10px;white-space:nowrap}
-.ex{font-size:14px}
+@media (max-width:640px){
+.row{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.rh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rh b{display:inline;font-size:18px}
+.rhw{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%}.sanote{max-width:none;flex-basis:100%}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.deck{padding:14px}
+.prog{grid-template-columns:minmax(0,1fr)}.nums b{font-size:24px}
+.tools{width:100%}.tools input{flex:1 1 100%;width:auto}.tools .ghost{flex:1}
+.hnh{padding-left:0}
+.key .rl{margin-left:0}
+.rtabs{grid-template-columns:1fr 1fr}
+.rhd h2{font-size:21px}
+.plhd{display:none}.plv li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n s" "m m" "t c"}.plv .pc{justify-self:end}
 }
-.sh{display:none}
-@media (max-width:480px){.lg{display:none}.sh{display:inline}}
+@media (pointer:coarse){.seg button,.fp,.chip,.stabs button,.rtabs button{min-height:40px}.sa{min-height:38px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band">
- <div class="wrap">
-  <div class="top">
-   <div class="ttl"><div class="th"><h1>Course Map</h1><button type="button" class="ghost thm" id="themeBtn" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>Dark mode</button></div><p class="sub">Upload your study plan PDF, or type the first two digits of your student ID and pick your program and major. Tick the courses you passed, and the map shows which ones you can take next. Tap a course to see what it needs and what it opens up.</p><details class="gmini" id="gmini"><summary>How to use the map <span id="gminiN"></span></summary><ol class="gsteps" id="gminiList"></ol></details></div>
-   <div class="pick"><label class="yr" for="sid">My student ID starts with<input id="sid" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="24" aria-describedby="sidHint"></label><div class="seg" id="deg" role="group" aria-label="Program"></div><div class="seg" id="maj" role="group" aria-label="Major"></div>
-   <p class="idh" id="sidHint">IDs starting with <b>22, 23, 24 or 25</b> use the 2022 guidance plans (Game Design Technician students use the 2023 plan). IDs starting with <b>26</b> use the 2026–2027 guidance plans.</p><div class="up"><button type="button" class="upb" id="upBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Upload my study plan (PDF)</button><button type="button" class="ghost rbtn" id="rulesBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Rules</button><input type="file" id="pdf" accept="application/pdf,.pdf" hidden aria-label="Study plan PDF"><span class="uph">Download it <b>in Arabic</b> with the registration system’s own download button: the map can’t read the English version. The file is read on this device only, and your name and ID are ignored.</span><div class="hnr"><label class="hn"><input type="checkbox" id="hnBox" aria-describedby="hnHint"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="lo" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Pearson BTEC Higher Nationals in Computing (General)</span></label><a class="hnl" href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">What is this?</a><p class="hnh" id="hnHint" aria-live="polite"></p></div><label class="shr"><input type="checkbox" id="shared">Shared computer: forget my courses when I close this tab</label></div></div>
-  </div>
-  <p class="pdfmsg" id="pdfMsg" role="status" hidden></p>
-  <p class="pl" id="planLine"></p>
-  <div class="prog"><div class="bar" aria-hidden="true"><i class="d"></i><i class="n"></i><i class="p"></i></div><p class="nums" id="nums"></p></div>
-  <ul class="legend" id="legend"></ul>
-  <div class="tools"><input id="q" type="search" placeholder="Find a course" aria-label="Find a course"><button class="ghost" id="undo">Undo</button><button class="ghost" id="clear">Start fresh</button></div>
-  <p class="ex" id="ex" hidden></p>
+<header class="topbar" id="top">
+ <div class="wrap tb1">
+  <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--act)"/><path d="M16 8.2 5 13.4l11 5.2 11-5.2z" fill="#fff"/><path d="M9.8 16.4v4.5c0 1.7 2.8 3.4 6.2 3.4s6.2-1.7 6.2-3.4v-4.5L16 19.3z" fill="#fff"/><path d="M25.4 14.3v5.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>Course Map</h1>
+  <div class="pick"><label class="yr" for="sid"><span class="vh">My student </span>ID<span class="vh"> starts with</span><input id="sid" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="24" aria-describedby="sidHint"></label><div class="seg" id="deg" role="group" aria-label="Program"></div><div class="seg" id="maj" role="group" aria-label="Major"></div></div>
+  <div class="acts"><button type="button" class="ghost rbtn" id="rulesBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Rules</button><button type="button" class="upb" id="upBtn" aria-describedby="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Upload PDF</button><input type="file" id="pdf" accept="application/pdf,.pdf" hidden aria-label="Study plan PDF"></div>
+  <button type="button" class="ghost thm" id="themeBtn" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>
  </div>
 </header>
-<main class="wrap main">
- <aside id="guide" aria-labelledby="guideT"><div class="gi"><h2 id="guideT">How to use the map</h2><ol class="gsteps" id="guideList"></ol></div></aside> <div id="board"></div>
- <aside class="side">
-  <section class="card" id="detail" aria-live="polite"></section>
-  <section class="card pc" id="plan"></section>
+<main id="main">
+<div class="wrap lead">
+ <p class="sub">Upload your study plan PDF, or type the first two digits of your student ID and pick your program and major. Tick the courses you passed, and the map shows which ones you can take next. Tap a course to see what it needs and what it opens up.</p>
+ <p class="idh" id="sidHint">IDs starting with <b>22, 23, 24 or 25</b> use the 2022 guidance plans (Game Design Technician students use the 2023 plan). IDs starting with <b>26</b> use the 2026–2027 guidance plans.</p>
+ <section class="card deck" aria-label="Your progress">
+  <p class="pl" id="planLine"></p>
+  <div class="prog"><p class="nums" id="nums"></p><div class="bar" aria-hidden="true"><i class="d"></i><i class="n"></i><i class="p"></i></div></div>
+  <div class="drow"><ul class="legend" id="legend" aria-label="Show only these courses on the map"></ul><div class="tools"><input id="q" type="search" placeholder="Find a course" aria-label="Find a course"><button type="button" class="ghost" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="bl">Undo</span></button><button type="button" class="ghost" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5M20.5 3.5v5h-5M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3.5 15.5M3.5 20.5v-5h5"/></svg><span class="bl">Start fresh</span></button></div></div>
+  <p class="ex" id="ex" hidden></p>
+  <div class="dsw"><div class="hnr"><label class="swl hn"><input type="checkbox" role="switch" id="hnBox" aria-describedby="hnHint"><span>Pearson BTEC Higher Nationals in Computing (General)</span></label><a class="hnl" href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">What is this?</a><p class="hnh" id="hnHint" aria-live="polite"></p></div><label class="swl shr"><input type="checkbox" role="switch" id="shared">Shared computer: forget my courses when I close this tab</label></div>
+ </section>
+ <div class="under">
+  <p class="uph" id="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Download your study plan <b>in Arabic</b> with the registration system’s own download button: the map can’t read the English version. The file is read on this device only, and your name and ID are ignored.</span></p>
+  <p class="pdfmsg" id="pdfMsg" role="status" hidden></p>
+  <details class="gmini" id="gmini"><summary>How to use the map <span id="gminiN"></span></summary><ol class="gsteps" id="gminiList"></ol></details>
+ </div>
+</div>
+<div class="wrap main">
+ <aside id="guide" aria-labelledby="guideT"><div class="gi"><h2 id="guideT">How to use the map</h2><ol class="gsteps" id="guideList"></ol></div></aside>
+ <div id="board"></div>
+ <aside class="side" data-tab="plan">
+  <div class="stabs" role="tablist" aria-label="Side panel"><button type="button" role="tab" id="tabD" aria-controls="detail" aria-selected="false" tabindex="-1">Course details</button><button type="button" role="tab" id="tabP" aria-controls="plan" aria-selected="true">Next semester</button></div>
+  <section class="card" id="detail" role="tabpanel" aria-labelledby="tabD" aria-live="polite"></section>
+  <section class="card planc" id="plan" role="tabpanel" aria-labelledby="tabP"></section>
  </aside>
+</div>
 </main>
 <div id="barM" role="region" aria-label="Next semester"><span id="barTxt"></span><button id="seePlan">See plan</button></div>
 <dialog class="rules" id="rules" aria-labelledby="rulesT">
- <div class="rhd"><h2 id="rulesT">Rules that affect your plan</h2><button type="button" class="rx" id="rulesX" aria-label="Close the rules">×</button></div>
+ <div class="rhd"><h2 id="rulesT">Rules that affect your plan</h2><p class="rsub">A short summary of HTU's 2026 rules for students whose degree includes Pearson HNC and HND courses.</p><button type="button" class="rx" id="rulesX" aria-label="Close the rules">×</button>
+  <div class="rtabs" role="tablist" aria-label="Rule topics"><button type="button" role="tab" id="rt-p" aria-controls="rp-p" aria-selected="true">Pearson units</button><button type="button" role="tab" id="rt-d" aria-controls="rp-d" aria-selected="false" tabindex="-1">Dismissal rules</button><button type="button" role="tab" id="rt-t" aria-controls="rp-t" aria-selected="false" tabindex="-1">Time limits</button><button type="button" role="tab" id="rt-g" aria-controls="rp-g" aria-selected="false" tabindex="-1">GPA and attendance</button></div></div>
  <div class="rb">
-  <p>A short summary of HTU's 2026 rules for students whose degree includes Pearson HNC and HND courses. The course lists and the danger level on this map are for <a href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">Pearson BTEC Higher Nationals in Computing (General)</a> only. The Arabic regulation is the official text, and the article numbers refer to it. Ask your academic advisor how a rule applies to you.</p>
+  <p class="rintro">The course lists and the danger level on this map are for <a href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">Pearson BTEC Higher Nationals in Computing (General)</a> only. The Arabic regulation is the official text, and the article numbers refer to it. Ask your academic advisor how a rule applies to you.</p>
 
-  <details id="r-pearson" open><summary>Your Pearson courses (HNC and HND)</summary><div class="rc"><ul>
+  <div role="tabpanel" id="rp-p" aria-labelledby="rt-p">
+  <section class="rs" id="r-pearson"><h3>Your Pearson courses (HNC and HND)</h3><ul>
    <li>Courses marked <span class="pk hnc">HNC</span> (Level 4) and <span class="pk hnd">HND</span> (Level 5) are Pearson BTEC courses. Each one is worth 15 Pearson credits. The Computing Research Project is worth 30.</li>
    <li>A Technician degree includes the HNC. A Technical (IT Technician) degree and a Bachelor's degree include both the HNC and the HND.</li>
    <li><b>Mandatory</b> Pearson units are set by Pearson for Computing (General): Programming, Networking, Professional Practice, Database Design &amp; Development, Security, Planning a Computing Project and Software Development Lifecycles at HNC, and the Computing Research Project and Business Process Support at HND. They count toward the dismissal rules and can't be replaced.</li><li><b>Optional</b> Pearson units are all the others. HTU chose some of them for your major, such as Maths for Computing or Operating Systems, so your plan still needs them, but failing them doesn't count toward dismissal. A few more are electives you can pick.</li>
    <li>All your Pearson courses must be passed within <b>5 years</b> of your admission at HTU. Deferred semesters count toward this. <span class="art">Art. 6, 15</span></li>
-  </ul><div id="pearList" class="plh" tabindex="-1"></div></div></details>
+  </ul><div id="pearList" class="plh" tabindex="-1"></div></section>
+  </div>
 
-  <details id="r-fail"><summary>If you fail a course</summary><div class="rc"><ul>
+  <div role="tabpanel" id="rp-d" aria-labelledby="rt-d" hidden>
+  <section class="rs crit" id="r-dismiss"><h3>Rules that end your studies <span class="art">Art. 15 and 24</span></h3><p>You are dismissed if any of these happens:</p><ul>
+   <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span>You fail <b>two mandatory 15-credit Pearson units twice each</b>, both at the same level (both HNC or both HND). Optional units don't count. For Computing (General) this can only happen at HNC, because Business Process Support is the only mandatory 15-credit HND unit. <span class="art">Art. 15</span></span></li>
+   <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span>You fail <b>one mandatory 30-credit Pearson unit twice</b>, such as the Computing Research Project. <span class="art">Art. 15</span></span></li>
+   <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 8.5V12l2.3 1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span>You don't pass all the Pearson courses for your Bachelor's or Technical degree <b>within 5 years</b> of registering at HTU. <span class="art">Art. 15</span></span></li>
+   <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l5-5 3 3 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 -1 0 24)"/></svg></span><span>Your CGPA stays <b>below 2.4 for two regular semesters</b> after a warning: you are dismissed from your major. <span class="art">Art. 24</span></span></li>
+  </ul><p>Going over the maximum study period suspends your registration. The Council of Deans may give two more regular semesters; otherwise you lose your seat. <span class="art">Art. 6</span></p></section>
+
+  <section class="rs" id="r-fail"><h3>If you fail a course</h3><ul>
    <li><b>Resubmission:</b> one per failed course. Ask for it in the period set in the academic calendar; your instructor and Head of Department must agree. If you pass, your grade is <b>P</b>. It isn't allowed for the Professional Training course, a U from missing the final exam or submission without an accepted excuse, or an Incomplete course. <span class="art">Art. 15</span></li>
    <li><b>Repeat:</b> you can study a failed course again. If you pass, your grade is <b>P</b>. <span class="art">Art. 15</span></li>
    <li><b>A mandatory Pearson course failed twice:</b> you study it again as an HTU course. The U stays on your Pearson record, and you get an academic notice. "Twice" means your first attempt and your repeat. <span class="art">Art. 15, 23</span></li>
    <li><b>An optional Pearson course failed:</b> you may take another optional course from the same Pearson specification instead, with the Head of Department's recommendation and the dean's approval. Mandatory Pearson courses can't be replaced. <span class="art">Art. 16</span></li> <li><b>An optional Pearson course in your HTU plan failed twice:</b> it can't count toward your Pearson qualification any more, so you take another optional unit in its place. Your HTU plan still needs the course, so you still have to pass it for your degree.</li>
    <li><b>A non-Pearson course failed three times:</b> the dean may allow a substitute course (not for English Pre-intermediate or Intermediate). <span class="art">Art. 16</span></li>
    <li>A course you withdrew from, or were withdrawn from, doesn't count as an attempt. <span class="art">Art. 10, 11</span></li>
-  </ul></div></details>
+  </ul></section>
+  </div>
 
-  <details id="r-dismiss"><summary>Rules that end your studies</summary><div class="rc"><p>You are dismissed if any of these happens:</p><ul>
-   <li>You fail <b>two mandatory 15-credit Pearson units twice each</b>, both at the same level (both HNC or both HND). Optional units don't count. For Computing (General) this can only happen at HNC, because Business Process Support is the only mandatory 15-credit HND unit. <span class="art">Art. 15</span></li>
-   <li>You fail <b>one mandatory 30-credit Pearson unit twice</b>, such as the Computing Research Project. <span class="art">Art. 15</span></li>
-   <li>You don't pass all the Pearson courses for your Bachelor's or Technical degree <b>within 5 years</b> of registering at HTU. <span class="art">Art. 15</span></li>
-   <li>Your CGPA stays <b>below 2.4 for two regular semesters</b> after a warning: you are dismissed from your major. <span class="art">Art. 24</span></li>
-  </ul><p>Going over the maximum study period suspends your registration. The Council of Deans may give two more regular semesters; otherwise you lose your seat. <span class="art">Art. 6</span></p></div></details>
-
-  <details id="r-time"><summary>Time limits and the yearly progress check</summary><div class="rc">
+  <div role="tabpanel" id="rp-t" aria-labelledby="rt-t" hidden>
+  <section class="rs" id="r-time"><h3>Time limits and the yearly progress check</h3>
    <table><thead><tr><th>Degree (Computing)</th><th>Hours</th><th>Regular semesters</th></tr></thead><tbody>
     <tr><td>Bachelor's</td><td>135</td><td>8 to 14</td></tr><tr><td>Technical (IT Technician)</td><td>105</td><td>6 to 10</td></tr><tr><td>Technician</td><td>72</td><td>4 to 6</td></tr></tbody></table>
    <p>Deferred semesters count toward the maximum. <span class="art">Art. 6</span></p>
    <p>At the end of each year you should have at least:</p>
    <table><thead><tr><th>End of year</th><th>Passed hours</th><th>Pearson courses passed</th></tr></thead><tbody>
     <tr><td>1</td><td>24</td><td>–</td></tr><tr><td>2</td><td>48</td><td>6 HNC</td></tr><tr><td>3</td><td>72</td><td>All HNC and 5 HND</td></tr><tr><td>4</td><td>96</td><td>All Pearson courses</td></tr><tr><td>5</td><td>120, including Professional Training</td><td>–</td></tr></tbody></table>
-   <p>If you are behind, you get an academic notice and are placed under academic supervision. From year 4 your case goes to the college academic committee. <span class="art">Art. 23</span></p></div></details>
+   <p>If you are behind, you get an academic notice and are placed under academic supervision. From year 4 your case goes to the college academic committee. <span class="art">Art. 23</span></p></section>
 
-  <details id="r-reg"><summary>Registering for next semester</summary><div class="rc"><ul>
+  <section class="rs" id="r-reg"><h3>Registering for next semester</h3><ul>
    <li><b>12 to 18 hours</b> in a regular semester and <b>up to 10</b> in summer. An expected graduate may take 3 more. Fewer than 12 is allowed in your graduation semester or a training semester. <span class="art">Art. 8</span></li>
    <li>A course and its prerequisite in the same semester need the dean's approval, and only if you failed the prerequisite before, your graduation depends on it, or you can't otherwise reach 12 hours with a CGPA of at least 2.4. Not allowed for language courses or two-part projects. <span class="art">Art. 8</span></li>
    <li><b>Training semesters:</b> alongside training you can take only one more course, either a graduation project (Capstone I or II) or the professional certification. Only one of Capstone I and Capstone II can go with training, across all your training semesters. Capstone II can't be taken in a summer semester. <span class="art">College rule, Dec 2026</span></li>
-  </ul></div></details>
+  </ul></section>
+  </div>
 
-  <details id="r-att"><summary>Attendance</summary><div class="rc"><ul>
-   <li>Missing more than <b>20%</b> of a course's hours, with or without an excuse, means you are withdrawn from it. For Professional Training the limit is <b>5%</b>. <span class="art">Art. 9</span></li>
-   <li>The course shows as "withdrawn by force" but doesn't count as an attempt. You study it again when it is next offered. <span class="art">Art. 9, 10</span></li>
-  </ul></div></details>
-
-  <details id="r-gpa"><summary>Grades and GPA</summary><div class="rc">
-   <table><thead><tr><th>Grade</th><th>Points</th></tr></thead><tbody><tr><td>D (Distinction)</td><td>4.00</td></tr><tr><td>M (Merit)</td><td>3.20</td></tr><tr><td>P (Pass)</td><td>2.40</td></tr><tr><td>U (Unclassified, a fail)</td><td>1.60</td></tr></tbody></table>
+  <div role="tabpanel" id="rp-g" aria-labelledby="rt-g" hidden>
+  <section class="rs" id="r-gpa"><h3>Grades and GPA</h3>
+   <ul class="gscale" aria-label="Grade points"><li class="gD"><b>D</b><span>Distinction</span><strong>4.00</strong></li><li class="gM"><b>M</b><span>Merit</span><strong>3.20</strong></li><li class="gP"><b>P</b><span>Pass</span><strong>2.40</strong></li><li class="gU"><b>U</b><span>Unclassified, a fail</span><strong>1.60</strong></li></ul>
    <ul>
     <li>You need a CGPA of at least <b>2.4</b> to stay in your major and to graduate. Below 2.4 brings a warning (not in your first semester), and you have two regular semesters to raise it. Summer and deferred semesters don't count. <span class="art">Art. 15, 24</span></li>
     <li>Graduation: Excellent 3.60–4.00, Very Good 3.20–3.59, Good 2.80–3.19, Satisfactory 2.40–2.79. <span class="art">Art. 15</span></li>
-   </ul></div></details>
+   </ul></section>
+
+  <section class="rs" id="r-att"><h3>Attendance</h3><ul>
+   <li>Missing more than <b>20%</b> of a course's hours, with or without an excuse, means you are withdrawn from it. For Professional Training the limit is <b>5%</b>. <span class="art">Art. 9</span></li>
+   <li>The course shows as "withdrawn by force" but doesn't count as an attempt. You study it again when it is next offered. <span class="art">Art. 9, 10</span></li>
+  </ul></section>
+  </div>
 
   <p class="rsrc">Sources: HTU Instructions for Granting Academic Degrees and Certificates (2026), HTU's student guide to assessment of BTEC HN units, and Pearson's BTEC Higher Nationals guide. Pearson guides for students are on the <a href="https://sis.htu.edu.jo/pearson/Guides.html">Pearson Support Hub</a>.</p>
  </div>
 </dialog>
 <footer class="wrap foot">
- <p>Unofficial helper. Always check with your academic advisor before you register. The HNC and HND status, danger level and Pearson course list are for students on Pearson BTEC Higher Nationals in Computing (General); they stay locked until you tick that box at the top.</p>
- <p>Your plan depends on your student ID: IDs starting with 22, 23, 24 or 25 use the 2022 guidance plans (the 2023 plan for Game Design Technician students), and IDs starting with 26 use the 2026–2027 guidance plans. Then pick your program (Bachelor, Technical or Technician) and your major. Only the first two digits of your ID are used, and nothing leaves your browser. Ask your advisor if you are not sure which plan is yours.</p>
- <p>Or upload the study plan PDF you download from the registration system, in Arabic (the map can’t read the English version): the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A new upload replaces the courses saved before, for every plan. A PDF made with Print has no text the map can read.</p>
- <p id="footPlan"></p>
- <p>Which sections open, and when, changes every semester. Placement courses (Remedial Maths, Pre-Foundation English, Remedial Arabic) appear only if you switch them on in the Placement row. They count in your semester hours but not toward your plan hours.</p>
- <p>Training semesters (apprenticeships, or HNC and HND Training): alongside training you can take only one more course, either a graduation project or the professional certification, and only one of Capstone I and Capstone II can go with training across all your training semesters. Capstone II can't be taken in a summer semester. The next-semester planner warns you about these.</p>
- <p>The Rules button sums up the HTU rules that affect your plan; the Arabic regulation is the official text. Your ticks are saved in this browser only; on a shared computer, tick “Shared computer” at the top so nothing stays after you close the tab. This version of the map is from 19 December 2026.</p>
+ <div class="fgrid">
+  <div><h2>About this map</h2>
+   <p>Unofficial helper. Always check with your academic advisor before you register. The HNC and HND status, danger level and Pearson course list are for students on Pearson BTEC Higher Nationals in Computing (General); they stay locked until you turn on that switch at the top.</p>
+   <p>Your plan depends on your student ID: IDs starting with 22, 23, 24 or 25 use the 2022 guidance plans (the 2023 plan for Game Design Technician students), and IDs starting with 26 use the 2026–2027 guidance plans. Then pick your program (Bachelor, Technical or Technician) and your major. Only the first two digits of your ID are used, and nothing leaves your browser. Ask your advisor if you are not sure which plan is yours.</p>
+   <p>Or upload the study plan PDF you download from the registration system, in Arabic (the map can’t read the English version): the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A new upload replaces the courses saved before, for every plan. A PDF made with Print has no text the map can read.</p>
+  </div>
+  <div><h2>Good to know</h2>
+   <p id="footPlan"></p>
+   <p>Which sections open, and when, changes every semester. Placement courses (Remedial Maths, Pre-Foundation English, Remedial Arabic) appear only if you switch them on in the Placement row. They count in your semester hours but not toward your plan hours.</p>
+   <p>Training semesters (apprenticeships, or HNC and HND Training): alongside training you can take only one more course, either a graduation project or the professional certification, and only one of Capstone I and Capstone II can go with training across all your training semesters. Capstone II can't be taken in a summer semester. The next-semester planner warns you about these.</p>
+   <p>The Rules button sums up the HTU rules that affect your plan; the Arabic regulation is the official text. Your ticks are saved in this browser only; on a shared computer, turn on “Shared computer” at the top so nothing stays after you close the tab. This version of the map is from 20 December 2026.</p>
+  </div>
+ </div>
 </footer>
 <script>
 {
@@ -364,7 +533,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let SHARED = false; try { SHARED = localStorage.getItem('cmapc:shared') === '1'; } catch (e) {}
 const mem = () => SHARED ? sessionStorage : localStorage;
-const store = {get(k){try{return JSON.parse(mem().getItem(k))}catch(e){return null}}, set(k,v){try{mem().setItem(k,JSON.stringify(v))}catch(e){}}};
+const RAM = {};
+const store = {failed: false,
+ get(k){ let v = null; try { v = mem().getItem(k); } catch (e) {} if (v == null && k in RAM) v = RAM[k]; try { return JSON.parse(v); } catch (e) { return null; } },
+ set(k, v){ const j = JSON.stringify(v); try { mem().setItem(k, j); delete RAM[k]; } catch (e) { RAM[k] = j; store.failed = true; } }};
 // On a shared computer nothing is kept after the tab closes: saved courses move to this tab's own storage.
 function setShared(on){
  try {
@@ -376,8 +548,8 @@ function setShared(on){
 }
 // Pearson features (status card, danger level, Pearson course list) unlock only for BTEC HN in Computing (General).
 let HNQ = store.get('cmapc:hn') === 1;
-const hnBox = () => '<label class="hn2"><input type="checkbox" class="hnSync">I\'m on Pearson BTEC Higher Nationals in Computing (General)</label>';
-function hnHint(){ const h = $('#hnHint'); if (h) h.textContent = HNQ ? 'Unlocked: your HNC and HND status, danger level and Pearson course list now show on the map.' : 'Tick this if it is your Pearson qualification, to unlock your HNC and HND status, danger level and Pearson course list. They don\'t apply to other Pearson programs.'; }
+const hnBox = () => '<label class="hn2"><input type="checkbox" role="switch" class="hnSync">I\'m on Pearson BTEC Higher Nationals in Computing (General)</label>';
+function hnHint(){ const h = $('#hnHint'); if (h) h.textContent = HNQ ? 'Unlocked: your HNC and HND status, danger level and Pearson course list now show on the map.' : 'Turn this on if it is your Pearson qualification, to unlock your HNC and HND status, danger level and Pearson course list. They don\'t apply to other Pearson programs.'; }
 function setHN(on, from){
  const inList = !!(from && from.closest('#pearList')), inCard = !!(from && from.classList.contains('hnSync')) && !inList;
  HNQ = on; if (on) store.set('cmapc:hn', 1); else try { mem().removeItem('cmapc:hn'); } catch (e) {}
@@ -399,6 +571,12 @@ const CAT = {university:'U', uni:'U', remedial:'U', college:'C', department:'D',
 const CATNAME = {U:'University requirement', C:'College requirement', D:'Department requirement', E:'Department elective'};
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
 let IDP = '';
+const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const TICKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const OKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let FILTER = '', SIDE = 'plan', lastSel = null;
 const FOOT = {'2022':'The 2022 plans come from the updated 2022 guidance plans, which give each course a year and a semester.',
  '2026':'The 2026-27 plans come from the 2026-27 guidance plans, which give each course a year and a semester.'};
 FOOT['TN23-GDD'] = 'The 2023 Game Design Technician plan comes from its guidance plan, which gives each course a year and a semester.';
@@ -409,7 +587,7 @@ const ICON = {
  locked:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--lockInk)" stroke-width="1.6"/><rect x="8.5" y="12" width="9" height="7" rx="1.5" fill="var(--lockInk)"/><path d="M10.3 12V10a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="var(--lockInk)" stroke-width="1.8"/></svg>',
  no:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--coral)" stroke-width="2"/><path d="M7 7l6 6M13 7l-6 6" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"/></svg>',
  yes:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--done)"/><path d="M6 10.4l2.8 2.7 5.3-5.9" fill="none" stroke="var(--tile)" stroke-width="2.2" stroke-linecap="round"/></svg>',
- now:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="var(--tile)" stroke="var(--done)" stroke-width="2.2" stroke-dasharray="4.2 2.8"/><path d="M13 7.8v5.6l3.6 2.1" fill="none" stroke="var(--done)" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ now:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="var(--tile)" stroke="var(--now)" stroke-width="2.2" stroke-dasharray="4.2 2.8"/><path d="M13 7.8v5.6l3.6 2.1" fill="none" stroke="var(--now)" stroke-width="2.2" stroke-linecap="round"/></svg>',
  info:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--cob)" stroke-width="2"/><path d="M10 9v5M10 6.2v.2" stroke="var(--cob)" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 let PL = new Set(), now = new Set(), HN = 0, SRC = null, SUM = false, P, byId, passed, plan, ST = {}, HD = 0, sel = null, example = false, hist = [], target = 16, query = '', sheetOpen = false;
@@ -423,16 +601,32 @@ function load(pid){
  P.courses.forEach(c => { c.opens = []; c.with = []; });
  P.courses.forEach(c => { c.req.all.flat().forEach(x => byId[x] && byId[x].opens.push(c.id)); c.req.co.forEach(x => byId[x] && byId[x].with.push(c.id)); });
  const key = P.plan === '2022' ? 'cmap:' : 'cmap26:';
- const s = store.get(key + pid);
- hist = []; sel = null; sheetOpen = false;
- PL = new Set((s && s.pl) || []);
- now = new Set(((s && s.now) || []).filter(x => byId[x])); SRC = (s && s.src) || null;
+ const s = tidy(store.get(key + pid));
+ hist = []; sel = null; sheetOpen = false; FILTER = '';
+ PL = new Set(s ? s.pl : []);
+ now = new Set((s ? s.now : []).filter(x => byId[x])); SRC = (s && s.src) || null;
  SUM = s && typeof s.sum === 'boolean' ? s.sum : [4, 5, 6].includes(new Date().getMonth());
- if (s) { passed = new Set(s.passed.filter(x => byId[x])); target = Math.min(21, s.target || 16); example = false; compute(); plan = new Set((s.plan||[]).filter(x => ST[x] === 'ready')); }
+ if (s) { passed = new Set(s.passed.filter(x => byId[x])); target = Math.min(21, Math.max(1, Math.round(+s.target) || 16)); example = false; compute(); plan = new Set(s.plan.filter(x => ST[x] === 'ready')); }
  else { passed = new Set(P.example.filter(x => byId[x])); example = true; target = 16; plan = new Set(); compute(); }
- render();
+ try { render(); } catch (e) { if (!SRC) throw e; SRC = null; render(); }
 }
-function save(){ example = false; store.set((P.plan === '2022' ? 'cmap:' : 'cmap26:') + P.id, {passed:[...passed], plan:[...plan], target, pl:[...PL], now:[...now], src:SRC, sum:SUM}); }
+// Saved data is the map's own, but it may be damaged or edited by hand: keep only values of the expected kind.
+function tidy(s){
+ if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+ const obj = v => v && typeof v === 'object' && !Array.isArray(v), arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+ const t = {...s, passed: arr(s.passed), plan: arr(s.plan), pl: arr(s.pl), now: arr(s.now), src: obj(s.src) ? {...s.src} : null};
+ const o = t.src;
+ if (o) {
+  ['pl', 'out', 'miss', 'unk', 'extra', 'fail'].forEach(k => { o[k] = arr(o[k]); });
+  ['fails', 'fx', 'py'].forEach(k => { const v = obj(o[k]) ? o[k] : {}; o[k] = {}; for (const i in v) if (typeof v[i] === 'number') o[k][i] = v[i]; });
+  const a = obj(o.att) ? o.att : {}; o.att = {};
+  for (const i in a) if (Array.isArray(a[i]) && a[i].every(x => Array.isArray(x))) o.att[i] = a[i];
+  o.efail = Array.isArray(o.efail) ? o.efail.filter(e => obj(e) && typeof e.name === 'string') : [];
+  o.done = +o.done || 0; o.now = +o.now || 0; o.adm = +o.adm || 0; o.when = String(o.when || ''); o.lastSem = typeof o.lastSem === 'string' ? o.lastSem : '';
+ }
+ return t;
+}
+function save(){ if (!P) return; example = false; store.set((P.plan === '2022' ? 'cmap:' : 'cmap26:') + P.id, {passed:[...passed], plan:[...plan], target, pl:[...PL], now:[...now], src:SRC, sum:SUM}); }
 const vis = c => (!c.only || c.only.includes(YEAR)) && (!c.rem || PL.has(c.id));
 const sat = g => g.some(x => passed.has(x) || now.has(x) || (byId[x] && byId[x].rem && !PL.has(x)));
 function blocked(c){
@@ -454,7 +648,7 @@ function compute(){
   if (ok) for (const x of c.req.co) { if (passed.has(x) || now.has(x)) continue; const bx = blocked(byId[x]); if (bx.miss.length || bx.hours) ok = false; }
   ST[c.id] = ok ? 'ready' : 'locked';
  });
- if (plan) for (const x of [...plan]) if (ST[x] !== 'ready') plan.delete(x);
+ if (plan) for (const x of [...plan]) if (!byId[x] || ST[x] !== 'ready' || !vis(byId[x])) plan.delete(x);
 }
 function readyList(){
  return P.courses.filter(c => ST[c.id] === 'ready' && vis(c)).sort((a,b) => a.r - b.r || b.opens.length - a.opens.length);
@@ -511,8 +705,8 @@ function rowNote(k, cs){
  return `<p class="rnote"><b>Training semester:</b> you can add only one course to it, a graduation project or the professional certification.${oth.length > 1 ? ` The guidance plan puts ${esc(oth.map(c => c.name).join(' and '))} here, so you need to pick one.` : ''}</p>`;
 }
 function tile(c, R){
- const st = ST[c.id], q = query && !(c.name.toLowerCase().includes(query) || c.code.includes(query));
- const cls = [st, c.id === sel ? 'sel' : '', (R && !R.has(c.id)) || q ? 'dim' : ''].join(' ');
+ const st = ST[c.id], q = query && !(c.name.toLowerCase().includes(query) || c.code.includes(query)), f = FILTER && !(FILTER === 'next' ? plan.has(c.id) : st === FILTER);
+ const cls = [st, c.id === sel ? 'sel' : '', (R && !R.has(c.id)) || q || f ? 'dim' : ''].join(' ');
  const lab = st === 'done' ? `Untick ${c.name}` : `Mark ${c.name} as passed`;
  const cat = CAT[c.group] || 'D';
  return `<div class="t ${cls}" data-id="${esc(c.id)}" data-cat="${cat}" style="--cat:var(--c${cat})"><button class="tb" data-act="open"><span class="nm">${esc(c.name)}</span><span class="mt">${c.ch} h${c.rem ? ' · placement' : ''}${kindBadge(c.kind)}${failBadge(c)}${now.has(c.id) ? ' <i class="nowt">now</i>' : ''}${plan.has(c.id) ? ' <em>next</em>' : ''}</span>${stars(c)}</button><button class="ck" data-act="tick" aria-pressed="${st === 'done'}" aria-label="${esc(lab)}">${ICON[st]}</button></div>`;
@@ -526,9 +720,9 @@ function selBtn(k, cs){
  if (!cs.length) return '';
  const all = cs.every(c => passed.has(c.id)), lab = `${P.rows[k].t} ${P.rows[k].s}`;
  const note = saNote && saNote.k === k ? `<p class="sanote" role="status">${saNote.n} course${saNote.n === 1 ? ' was' : 's were'} left unticked: tick ${saNote.n === 1 ? 'its' : 'their'} prerequisites first.</p>` : '';
- if (all) return `<button class="sa" data-row="${k}" aria-pressed="true" aria-label="Unselect all: untick every course in ${esc(lab)}">Unselect all</button>${note}`;
+ if (all) return `<button class="sa" data-row="${k}" aria-pressed="true" aria-label="Unselect all: untick every course in ${esc(lab)}">${MINUS}Unselect all</button>${note}`;
  const can = cs.some(c => tickable(c, k));
- return `<button class="sa" data-row="${k}" aria-pressed="false" ${can ? '' : 'disabled title="Tick the prerequisites for these courses first"'} aria-label="Select all: ${can ? 'mark every open course as passed in' : 'nothing to select yet in'} ${esc(lab)}">Select all</button>${note}`;
+ return `<button class="sa" data-row="${k}" aria-pressed="false" ${can ? '' : 'disabled title="Tick the prerequisites for these courses first"'} aria-label="Select all: ${can ? 'mark every open course as passed in' : 'nothing to select yet in'} ${esc(lab)}">${PLUS}Select all</button>${note}`;
 }
 function selectRow(k){
  const cs = P.courses.filter(c => c.r === k && vis(c)); if (!cs.length) return;
@@ -552,17 +746,17 @@ function selectRow(k){
 }
 function srcCard(){
  if (!SRC) return '';
- const s = SRC, L = [`<h2>Filled in from your study plan PDF</h2><p>${s.done} course${s.done === 1 ? '' : 's'} passed${s.now ? ` · ${s.now} studying now` : ''} · placement courses: ${s.pl.length ? esc(s.pl.join(', ')) : 'none needed'}.</p>`];
- if (!s.v || s.v < SRCV) L.push('<p><b>This summary was made by an older version of the map.</b> Upload your study plan PDF again to refresh it.</p>');
- if (HD >= P.total) L.push(`<p><b>Every course in your plan is passed.</b></p>`);
- if (s.gpTrain && P.courses.some(c => isGP(c) && !passed.has(c.id))) L.push('<p><b>Training rule:</b> you have already taken a graduation project alongside training, so your other graduation project has to go in a semester without training.</p>');
- if (s.fail && s.fail.length) L.push(`<p><b>Not passed yet:</b> ${esc(s.fail.join(', '))}.</p>`);
- if (s.out.length) L.push(`<p><b>Taken outside your plan:</b> ${esc(s.out.join(', '))}.</p>`);
- if (s.miss.length) L.push(`<p><b>Passed, but not on this map:</b> ${esc(s.miss.join(', '))}. Ask your advisor where these count.</p>`);
- if (s.extra.length) L.push(`<p><b>More electives than this plan needs:</b> ${esc(s.extra.join(', '))}. Their hours aren't counted above, so your total can be lower than the registration system's.</p>`);
- if (s.unk.length) L.push(`<p><b>Grades the map could not read:</b> ${esc(s.unk.join(', '))}. These are left unticked.</p>`);
- L.push(`<p class="m">Read on ${esc(s.when)}. You can still tick and untick courses yourself.</p>`);
- return `<div class="src">${L.join('')}</div>`;
+ const s = SRC, L = [];
+ if (!s.v || s.v < SRCV) L.push('<b>This summary was made by an older version of the map.</b> Upload your study plan PDF again to refresh it.');
+ if (HD >= P.total) L.push('<b>Every course in your plan is passed.</b>');
+ if (s.gpTrain && P.courses.some(c => isGP(c) && !passed.has(c.id))) L.push('<b>Training rule:</b> you have already taken a graduation project alongside training, so your other graduation project has to go in a semester without training.');
+ if (s.fail && s.fail.length) L.push(`<b>Not passed yet:</b> ${esc(s.fail.join(', '))}.`);
+ if (s.out.length) L.push(`<b>Taken outside your plan:</b> ${esc(s.out.join(', '))}.`);
+ if (s.miss.length) L.push(`<b>Passed, but not on this map:</b> ${esc(s.miss.join(', '))}. Ask your advisor where these count.`);
+ if (s.extra.length) L.push(`<b>More electives than this plan needs:</b> ${esc(s.extra.join(', '))}. Their hours aren't counted above, so your total can be lower than the registration system's.`);
+ if (s.unk.length) L.push(`<b>Grades the map could not read:</b> ${esc(s.unk.join(', '))}. These are left unticked.`);
+ L.push('You can still tick and untick courses yourself.');
+ return `<div class="src"><div class="srh"><h2>${OKI}Filled in from your study plan PDF</h2><p class="srs">${s.done} course${s.done === 1 ? '' : 's'} passed${s.now ? ` · ${s.now} studying now` : ''} · Placement courses: ${s.pl.length ? esc(s.pl.join(', ')) : 'none needed'}</p><p class="m">Read on ${esc(s.when)}</p></div><ul class="srl">${L.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
 }
 // ---- Pearson status (after a PDF upload): HNC/HND progress and how close the student is to a dismissal rule (Article 15) ----
 function isPear(c){ return c.kind === 'HNC' || c.kind === 'HND'; }
@@ -693,56 +887,56 @@ function pearsonState(){
 function pearList(){
  const el = document.getElementById('pearList');
  if (!el) return;
- if (!HNQ) { el.innerHTML = `<p>The list of your mandatory and optional HNC and HND courses is made for Pearson BTEC Higher Nationals in Computing (General). Tick the box if that is your Pearson qualification.</p>${hnBox()}`; return; }
+ if (!HNQ) { el.innerHTML = `<p>The list of your mandatory and optional HNC and HND courses is made for Pearson BTEC Higher Nationals in Computing (General). Turn on the switch if that is your Pearson qualification.</p>${hnBox()}`; return; }
  if (!P) { el.innerHTML = '<p>Pick your plan at the top of the page to see its Pearson courses.</p>'; return; }
- const F = (SRC && SRC.fails) || {};
  const chip = c => {
   const n = fcount(c.id), pl = fsure(c.id) ? '' : '+', f = n ? ` · failed ×${n}${pl}` : '';
-  return passed.has(c.id) ? `<span class="ps ok">Passed${f}</span>` : now.has(c.id) ? `<span class="ps nw">Studying now${f}</span>` : n ? `<span class="ps bad">Failed ×${n}${pl}</span>` : '<span></span>';
+  return passed.has(c.id) ? `<span class="ps ok">Passed${f}</span>` : now.has(c.id) ? `<span class="ps nw">Studying now${f}</span>` : n ? `<span class="ps bad">Failed ×${n}${pl}</span>` : '<span class="ps0"></span>';
  };
- const row = c => `<li><span class="pn">${esc(c.name)}${kindBadge(c.kind)}</span><span class="pc">${pcr(c)} credits</span><small>${pman(c) ? '<b>Mandatory</b>' : 'Optional, required by HTU'} · ${c.code ? esc(c.code) + ' · ' : ''}${esc(where(c))}</small>${chip(c)}</li>`;
+ const hd = '<div class="plhd" aria-hidden="true"><span>Course</span><span>Type</span><span>Credits</span><span>Status</span></div>';
+ const row = c => `<li><span class="pn">${esc(c.name)}${kindBadge(c.kind)}</span><span class="ty${pman(c) ? ' m' : ''}">${pman(c) ? 'Mandatory' : 'Optional'}</span><span class="pc">${pcr(c)} credits</span><small>${pman(c) ? '' : 'Required by HTU · '}${c.code ? esc(c.code) + ' · ' : ''}${esc(where(c))}</small>${chip(c)}</li>`;
  const group = (L, title) => {
   const cs = P.courses.filter(c => c.kind === L && vis(c)).sort((a, b) => (pman(b) - pman(a)) || a.r - b.r);
   if (!cs.length) return L === 'HND' ? `<h3>${title}</h3><p>None: a Technician degree includes the HNC only.</p>` : '';
   const cr = cs.reduce((t, c) => t + pcr(c), 0), done = cs.filter(c => passed.has(c.id)).length;
   const mn = cs.filter(pman).length;
-  return `<h3>${title} <span>${cs.length} courses · ${cr} credits · ${mn} mandatory, ${cs.length - mn} optional${done ? ` · ${done} passed` : ''}</span></h3><ul class="plv">${cs.map(row).join('')}</ul>`;
+  return `<h3>${title} <span>${cs.length} courses · ${cr} credits · ${mn} mandatory, ${cs.length - mn} optional${done ? ` · ${done} passed` : ''}</span></h3>${hd}<ul class="plv">${cs.map(row).join('')}</ul>`;
  };
  const opt = (P.electives || []).filter(e => e.kind);
  el.innerHTML = `<p><b>In your plan:</b> ${esc(planName(P))} · ${esc(P.degree)} · ${esc(majLabel())}</p>` +
   group('HNC', 'HNC units in your plan (Level 4)') + group('HND', 'HND units in your plan (Level 5)') +
   `<h3>Optional Pearson electives you can choose <span>${opt.length ? opt.length + ' in the elective list' : 'none'}</span></h3>` +
-  (opt.length ? `<ul class="plv">${opt.map(e => `<li><span class="pn">${esc(e.name)}${kindBadge(e.kind)}</span><span class="pc">15 credits</span><small>${e.code ? esc(e.code) + ' · ' : ''}department elective</small><span></span></li>`).join('')}</ul><p>You can take these as one of your department electives. If you fail one twice, you can ask to take another optional unit instead.</p>` : '<p>All the electives in this plan are HTU courses.</p>') +
+  (opt.length ? `${hd}<ul class="plv">${opt.map(e => `<li><span class="pn">${esc(e.name)}${kindBadge(e.kind)}</span><span class="ty">Optional</span><span class="pc">15 credits</span><small>${e.code ? esc(e.code) + ' · ' : ''}department elective</small><span class="ps0"></span></li>`).join('')}</ul><p>You can take these as one of your department electives. If you fail one twice, you can ask to take another optional unit instead.</p>` : '<p>All the electives in this plan are HTU courses.</p>') +
   `<p class="rsrc">Mandatory units are set by Pearson for Computing (General) and count toward the dismissal rules. Optional units are the ones HTU chose for your major: your plan still needs them, but failing them doesn't count toward dismissal. Credits here are Pearson credits, not HTU credit hours.</p>`;
 }
 function pearsonCard(){
  if (!SRC) return '';
- if (!HNQ) return `<section class="pst" aria-labelledby="pstT"><h2 id="pstT" tabindex="-1">Your Pearson status</h2><p class="pnote">Your HNC and HND progress and danger level are made for Pearson BTEC Higher Nationals in Computing (General). Tick the box if that is your Pearson qualification.</p>${hnBox()}</section>`;
- if (!SRC.v || SRC.v < 3) return '<section class="pst"><h2>Your Pearson status</h2><p class="pnote">Upload your study plan PDF again to see your HNC and HND progress and your danger level.</p></section>';
- const s = pearsonState(), [lab, col] = DZ(s.score), pct = s.score;
- const arc = 'M12 80a63 63 0 0 1 126 0';
- const gauge = `<svg viewBox="0 0 150 86" aria-hidden="true"><path d="${arc}" fill="none" stroke="var(--lock)" stroke-width="14" stroke-linecap="round"/>${pct ? `<path d="${arc}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/>` : ''}<text x="75" y="76" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">${pct}%</text></svg>`;
+ if (!HNQ) return `<section class="pst" aria-labelledby="pstT"><div class="psth"><h2 id="pstT" tabindex="-1">Your Pearson status</h2></div><p class="pnote">Your HNC and HND progress and danger level are made for Pearson BTEC Higher Nationals in Computing (General). Turn on the switch if that is your Pearson qualification.</p>${hnBox()}</section>`;
+ if (!SRC.v || SRC.v < 3) return '<section class="pst"><div class="psth"><h2>Your Pearson status</h2></div><p class="pnote">Upload your study plan PDF again to see your HNC and HND progress and your danger level.</p></section>';
+ const s = pearsonState(), [lab, col] = DZ(s.score), pct = s.score, rp = pct >= 100 ? 4 : pct >= 60 ? 3 : pct >= 30 ? 2 : pct > 0 ? 1 : 0;
+ const arc = 'M14 84a66 66 0 0 1 132 0';
+ const gauge = `<svg viewBox="0 0 160 92" aria-hidden="true"><path d="${arc}" fill="none" stroke="var(--line2)" stroke-width="14" stroke-linecap="round"/>${pct ? `<path d="${arc}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/>` : ''}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${pct}%</text></svg>`;
  const tone = x => x >= 60 ? 'var(--dz4)' : x >= 30 ? 'var(--dz3)' : x > 0 ? 'var(--dz2)' : 'var(--dz1)';
- const li = w => `<li style="--wc:${tone(w.score)}"><span>${esc(w.text)}${w.rule ? ` <button class="rl" data-rule="${w.rule}">See the rule</button>` : ''}</span></li>`;
+ const li = w => `<li style="--wc:${tone(w.score)}"><span>${esc(w.text)}${w.rule ? ` <button class="rl ar" data-rule="${w.rule}">See the rule</button>` : ''}</span></li>`;
  const top = s.why.slice(0, 3), more = s.why.slice(3);
- return `<section class="pst" aria-labelledby="pstT"><h2 id="pstT" tabindex="-1">Your Pearson status <span class="pq">BTEC HN in Computing (General)</span></h2>
-  <div class="pgrid"><div class="gauge" role="img" aria-label="Danger level ${pct}%: ${lab}">${gauge}<b style="--gc:${col}">${lab}</b><small>danger level</small></div>
-  <div class="lvl">${s.lv.map(l => `<div><p><b>${l.L} <span>(Level ${l.L === 'HNC' ? 4 : 5})</span></b><span>${l.done} of ${l.total} courses · ${l.crD} of ${l.cr} credits${l.nw ? ` · ${l.nw} studying now` : ''}</span></p><div class="pbar" role="img" aria-label="${l.L}: ${l.crD} of ${l.cr} credits passed${l.crN ? `, ${l.crN} studying now` : ''}"><i class="d" style="width:${100 * l.crD / l.cr}%"></i><i class="n" style="width:${100 * l.crN / l.cr}%"></i></div></div>`).join('')}
-  <p class="pnote">${failQs().some(x => !fxOf(x.k)) ? 'Your study plan PDF shows only your latest result for each course, so answer the question below from your grades page, or your real level could be higher.' : "Your study plan PDF doesn't show fails from before a pass, so check your grades page if you passed a Pearson course only after failing it twice."} Each Pearson course is 15 credits, and the Computing Research Project is 30.${s.time ? ' ' + esc(s.time) : ''} <button class="rl" data-rule="r-pearson">See all your Pearson courses</button></p></div></div>
+ const lv = s.lv.map(l => `<div><p><b>${l.L} <span>(Level ${l.L === 'HNC' ? 4 : 5})</span></b><span>${l.done} of ${l.total} courses · ${l.crD} of ${l.cr} credits${l.nw ? ` · ${l.nw} studying now` : ''}</span></p><div class="pbar" role="img" aria-label="${l.L}: ${l.crD} of ${l.cr} credits passed${l.crN ? `, ${l.crN} studying now` : ''}"><i class="d" style="width:${100 * l.crD / l.cr}%"></i><i class="n" style="width:${100 * l.crN / l.cr}%"></i></div></div>`).join('');
+ const note = failQs().some(x => !fxOf(x.k)) ? 'Your study plan PDF shows only your latest result for each course, so answer the question in this card from your grades page, or your real level could be higher.' : "Your study plan PDF doesn't show fails from before a pass, so check your grades page if you passed a Pearson course only after failing it twice.";
+ return `<section class="pst" aria-labelledby="pstT"><div class="psth"><h2 id="pstT" tabindex="-1">Your Pearson status <span class="pq">BTEC HN in Computing (General)</span></h2><button class="rl ar" data-rule="r-pearson">See all Pearson courses</button></div>
+  <div class="pgrid"><div class="gauge" role="img" aria-label="Danger level ${pct}%: ${lab}">${gauge}<b class="rp rp${rp}">${lab}</b><small>Danger level</small></div>
+  <div class="lvl">${lv}${s.time ? `<p class="ptime">${CLOCK}<span>${esc(s.time)}</span></p>` : ''}</div>
+  <div class="pright"><div class="whyb" style="--wcb:${tone(pct)}"><h3>Why ${pct}%</h3><ul class="why">${top.map(li).join('')}</ul>${more.length ? `<details><summary>${more.length} more</summary><ul class="why">${more.map(li).join('')}</ul></details>` : ''}</div>
   ${failQ()}
-  <h3>Why ${pct}%</h3><ul class="why">${top.map(li).join('')}</ul>
-  ${more.length ? `<details><summary>${more.length} more</summary><ul class="why">${more.map(li).join('')}</ul></details>` : ''}
-  <details><summary>How the danger level works</summary><p>It shows how close you are to the nearest rule that would end your studies. Fails are counted from your study plan PDF and your answers about how many times you failed. The PDF shows only your latest result for each course, so without your answers this is the lowest your level could be. Only mandatory Pearson units count toward the fail rules. Each failed attempt at a mandatory 15-credit unit you haven't passed since adds 25% toward "two mandatory units at one level failed twice each", and a unit already failed twice always counts. Each fail of the 30-credit research project adds 50%. Your last year for Pearson courses with some left counts 60%, and passing the limit 100%. Failing an optional Pearson unit adds 10%, or 20% after two fails. Falling behind the yearly progress check or having no courses this semester adds 20–25%. If you changed major or degree, or deferred a semester, your limits may be counted differently. It's a guide, not an official decision: ask your academic advisor.</p></details></section>`;
+  <details><summary>How the danger level works</summary><p>It shows how close you are to the nearest rule that would end your studies. Fails are counted from your study plan PDF and your answers about how many times you failed. The PDF shows only your latest result for each course, so without your answers this is the lowest your level could be. Only mandatory Pearson units count toward the fail rules. Each failed attempt at a mandatory 15-credit unit you haven't passed since adds 25% toward "two mandatory units at one level failed twice each", and a unit already failed twice always counts. Each fail of the 30-credit research project adds 50%. Your last year for Pearson courses with some left counts 60%, and passing the limit 100%. Failing an optional Pearson unit adds 10%, or 20% after two fails. Falling behind the yearly progress check or having no courses this semester adds 20–25%. If you changed major or degree, or deferred a semester, your limits may be counted differently. It's a guide, not an official decision: ask your academic advisor.</p></details></div></div><p class="pnote pfoot">${note} Each Pearson course is 15 credits, and the Computing Research Project is 30.</p></section>`;
 }
 function renderBoard(){
  const R = rel(); let lastY = '';
- const keyHtml = `<div class="key" aria-label="Key"><span><i style="background:var(--cU)"></i>University requirements</span><span><i style="background:var(--cC)"></i>College requirements</span><span><i style="background:var(--cD)"></i>Department requirements</span>${P.courses.some(c => c.group === 'elective') ? '<span><i style="background:var(--cE)"></i>Department electives</span>' : ''}<span><span class="un">${STAR}</span>one star for each course it opens</span><span><span class="pk hnc">HNC</span><span class="pk hnd">HND</span>Pearson level</span><button class="rl" data-rule="r-pearson">See all Pearson courses</button></div>`;
+ const keyHtml = `<div class="key" aria-label="Key"><span><i style="background:var(--cU)"></i>University</span><span><i style="background:var(--cC)"></i>College</span><span><i style="background:var(--cD)"></i>Department</span>${P.courses.some(c => c.group === 'elective') ? '<span><i style="background:var(--cE)"></i>Electives</span>' : ''}<span><span class="un">${STAR}</span>one star for each course it opens</span><span><span class="pk hnc">HNC</span><span class="pk hnd">HND</span>Pearson level</span><button class="rl ar" data-rule="r-pearson">See all Pearson courses</button></div>`;
  board.innerHTML = '<h2 class="vh">Your courses, semester by semester</h2><svg id="wires"></svg>' + srcCard() + pearsonCard() + keyHtml + sems().map(k => {
   const y = P.rows[k].t, all = P.courses.filter(c => c.r === k), cs = all.filter(vis);
   if (all.some(c => c.rem)) {
    const chips = all.map(c => `<button class="chip" data-plc="${esc(c.id)}" aria-pressed="${PL.has(c.id)}">${esc(c.name.replace(' Elementary Intensive + Lab', ''))}</button>`).join('');
    lastY = y;
-   return `<section class="row"><div class="rhw"><h3 class="rh"><b>${esc(y)}</b> ${esc(P.rows[k].s)}</h3>${selBtn(k, cs)}</div><div><div class="plc">Did your placement test put you in any of these? ${chips}</div>${cs.length ? `<div class="tiles">${cs.map(c => tile(c, R)).join('')}</div>` : ''}</div></section>`;
+   return `<section class="row plr"><div class="rhw"><h3 class="rh"><b>${esc(y)}</b> ${esc(P.rows[k].s)}</h3>${selBtn(k, cs)}</div><div><div class="plc">Did your placement test put you in any of these? ${chips}</div>${cs.length ? `<div class="tiles">${cs.map(c => tile(c, R)).join('')}</div>` : ''}</div></section>`;
   }
   const row = `<section class="row${y !== lastY ? ' ys' : ''}"><div class="rhw"><h3 class="rh"><b>${esc(y)}</b> ${esc(P.rows[k].s)} <span class="nw">· ${cs.reduce((a,c) => a + c.ch, 0)} h</span></h3>${selBtn(k, cs)}</div><div><div class="tiles">${cs.map(c => tile(c, R)).join('')}</div>${rowNote(k, cs)}</div></section>`;
   lastY = y; return row;
@@ -757,7 +951,7 @@ function wires(){
  if (!sel) { svg.innerHTML = ''; return; }
  const box = id => { const el = board.querySelector(`[data-id="${CSS.escape(id)}"]`); if (!el) return null; const b = el.getBoundingClientRect(); return {x:b.left - B.left + b.width/2, t:b.top - B.top, b:b.bottom - B.top}; };
  const mk = (n, col) => `<marker id="m-${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(${col})"/></marker>`;
- let out = `<defs>${mk('need','--coral')}${mk('ok','--done')}${mk('open','--cob')}${mk('co','--cob')}</defs>`;
+ let out = `<defs>${mk('need','--coral')}${mk('ok','--done')}${mk('open','--ind')}${mk('co','--ind')}</defs>`;
  const line = (a, b, cls) => {
   const A = box(a), Z = box(b); if (!A || !Z) return; let d;
   if (Math.abs(A.t - Z.t) < 6) d = `M${A.x},${A.t} C${A.x},${A.t-30} ${Z.x},${Z.t-30} ${Z.x},${Z.t}`;
@@ -798,33 +992,37 @@ function renderDetail(){
   coTodo.forEach(x => { if (ST[x] === 'locked') why.push(`${link(x)}, which is still locked`); });
   msg = why.length ? `Locked. You still need ${why.join(', ')}.` : 'Locked. None of the elective options below is open to you yet.';
  }
- const opens = [...c.opens.filter(x => vis(byId[x])).map(x => [x, '']), ...c.with.map(x => [x, ' (take together)'])];
+ const opens = [...c.opens.filter(x => vis(byId[x])).map(x => [x, '']), ...c.with.map(x => [x, 'take together'])];
+ const og = ([x, t]) => { const d = ST[x] === 'done', bt = `<button class="lk cg${d ? ' dn' : ''}" data-go="${esc(x)}"${d ? ` aria-label="${esc(nm(x))} (passed)"` : ''}>${esc(nm(x))}</button>`; return t ? `<span class="og">${bt}<small>${t}</small></span>` : bt; };
  const list = c.group === 'elective' ? P.electives : c.group === 'uni' ? P.uni : [];
  const optLine = e => { if (e.req.approval) return 'needs department approval'; if (optOK(e)) return 'you can take it'; const need = e.req.all.filter(g => !g.some(x => passed.has(x) || now.has(x))).map(g => g.map(nm).join(' or ')).concat(e.req.outside); if (e.req.hours && HD + HN < e.req.hours) need.push(`${e.req.hours} passed hours`); return 'needs ' + need.join(', '); };
  const opts = c.group === 'uni' && !list.length ? '<h3>Choose one</h3><p class="hint">Any course from the university elective list.</p>' : list.length ? `<h3>Choose one of these</h3><ul class="ls opts">${list.map(e => `<li><b>${esc(e.name)}</b>${kindBadge(e.kind)} <small>${e.code ? esc(e.code) + ' · ' : ''}${e.ch} h · ${esc(optLine(e))}${e.kind ? ' · optional Pearson course' : ''}</small></li>`).join('')}</ul>` : '';
+ const stTxt = st === 'done' ? 'Done' : st === 'now' ? 'Studying now' : st === 'ready' ? 'Ready now' : 'Locked';
+ const kind = isPear(c) ? `<span class="tag${pman(c) ? ' man' : ''}">${kindBadge(c.kind).trim()}${pman(c) ? 'Mandatory unit' : 'Optional unit, required by HTU'}</span>` : '';
  el.innerHTML = `<button class="close" id="x" aria-label="Close">×</button>
-  <h2>${esc(c.name)}</h2><p class="code">${c.code ? esc(c.code) + (c.alias ? ` (${esc(c.alias.join(', '))} in the registration system)` : '') + ' · ' : ''}${c.ch} hour${c.ch === 1 ? '' : 's'}${kindBadge(c.kind)}${isPear(c) ? (pman(c) ? ' mandatory unit' : ' optional unit, required by HTU') : ''} · ${where(c)} · ${CATNAME[CAT[c.group] || 'D']}</p>
-  <span class="pill ${st}">${st === 'done' ? 'Done' : st === 'now' ? 'Studying now' : st === 'ready' ? 'Ready now' : 'Locked'}</span>
-  <p style="margin:0">${msg}</p>${attLine(c)}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}${ruleNote(c)}
+  <h2>${esc(c.name)}</h2><p class="code">${c.code ? esc(c.code) + (c.alias ? ` (${esc(c.alias.join(', '))} in the registration system)` : '') + ' · ' : ''}${c.ch} hour${c.ch === 1 ? '' : 's'} · ${where(c)} · ${CATNAME[CAT[c.group] || 'D']}</p>
+  <div class="badges"><span class="pill ${st}">${stTxt}</span>${kind}</div>
+  <p class="dmsg">${msg}</p>${attLine(c)}${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}${ruleNote(c)}
   <h3>What it needs</h3>${needsList(c)}
-  <h3>What it opens up</h3>${opens.length ? `<ul class="ls">${opens.map(([x, t]) => `<li>${ST[x] === 'done' ? ICON.yes : ICON.info}<span>${link(x)}${t}</span></li>`).join('')}</ul>` : '<p class="hint">No other course needs it first.</p>'}
+  <h3>What it opens up</h3>${opens.length ? `<div class="chips">${opens.map(og).join('')}</div>` : '<p class="hint">No other course needs it first.</p>'}
   ${opts}
-  <div class="btns"><button class="btn" data-act="tick">${st === 'done' ? 'Untick: not passed' : 'I passed this'}</button>${st === 'ready' ? `<button class="btn alt" data-act="plan">${plan.has(c.id) ? 'Remove from next semester' : 'Add to next semester'}</button>` : ''}</div>`;
+  <div class="btns"><button class="btn" data-act="tick">${st === 'done' ? 'Untick: not passed' : `${TICKI}I passed this`}</button>${st === 'ready' ? `<button class="btn alt" data-act="plan">${plan.has(c.id) ? `${MINUS}Remove from next semester` : `${PLUS}Add to next semester`}</button>` : ''}</div>`;
 }
 function renderPlan(){
  const r = readyList(), h = [...plan].reduce((a,x) => a + byId[x].ch, 0);
  const warns = [];
  plan.forEach(x => byId[x].req.co.forEach(y => { if (!passed.has(y) && !now.has(y) && !plan.has(y)) warns.push(`${nm(x)} needs ${nm(y)} in the same semester (or before).`); }));
  warns.push(...trainWarns());
- if (h > (SUM ? 10 : 18)) warns.push(SUM ? 'A summer semester allows up to 10 hours (expected graduates may take 3 more).' : 'A regular semester allows up to 18 hours. Expected graduates may take 3 more.');
+ const cap = SUM ? 10 : 18;
+ if (h > cap) warns.push(SUM ? 'A summer semester allows up to 10 hours (expected graduates may take 3 more).' : 'A regular semester allows up to 18 hours. Expected graduates may take 3 more.');
  if (h > target) warns.push(`That is ${h - target} hours more than you wanted.`);
+ const pct = Math.round(100 * h / target);
  $('#plan').innerHTML = `<h2>Next semester</h2>
-  <div class="tg"><span>Hours I want</span><span class="step"><button data-h="-1" aria-label="Fewer hours">−</button><output>${target}</output><button data-h="1" aria-label="More hours">+</button></span></div>
-  <label class="sm"><input type="checkbox" id="summer" ${SUM ? 'checked' : ''}>Next semester is a summer semester</label>
-  ${r.length ? '<p class="hint" style="font-size:15px">Tick the courses you plan to take next semester.</p>' : ''}
-  ${r.length ? `<ul class="plist">${r.map(c => `<li><label><input type="checkbox" data-pl="${esc(c.id)}" ${plan.has(c.id) ? 'checked' : ''}><span>${esc(c.name)}</span><b>${c.ch} h</b><small>${c.rem ? 'Placement course · not in plan hours' : where(c)}${c.opens.length ? ` · opens ${c.opens.length}` : ''}${c.req.co.some(x => !passed.has(x)) ? ' · take with ' + esc(c.req.co.filter(x => !passed.has(x)).map(nm).join(', ')) : ''}</small></label></li>`).join('')}</ul>` : '<p class="empty">Nothing is ready yet. Tick the courses you passed.</p>'}
-  <p class="tot"><b>${h}</b> hours in ${plan.size} course${plan.size === 1 ? '' : 's'}</p>
-  ${warns.map(w => `<p class="warn">${esc(w)}</p>`).join('')}`;
+  <div class="tg"><span id="tgL">Target</span><span class="step" role="group" aria-labelledby="tgL"><button data-h="-1" aria-label="Fewer hours">−</button><output>${target}</output><button data-h="1" aria-label="More hours">+</button></span><small>hours</small></div>
+  <label class="sm"><input type="checkbox" role="switch" id="summer" ${SUM ? 'checked' : ''}>Next semester is a summer semester</label>
+  <div class="meter"><div class="mbar${h > target || h > cap ? ' over' : ''}" role="img" aria-label="${h} of ${target} target hours"><i style="width:${Math.min(100, pct)}%"></i></div><p class="tot"><b>${h}</b> / ${target} hours · ${plan.size} course${plan.size === 1 ? '' : 's'} · ${pct}%</p></div>
+  ${warns.length ? `<div class="wbox">${warns.map(w => `<p class="warn">${esc(w)}</p>`).join('')}</div>` : ''}
+  ${r.length ? `<ul class="plist">${r.map(c => `<li><label><input type="checkbox" data-pl="${esc(c.id)}" ${plan.has(c.id) ? 'checked' : ''}><span class="pnm">${esc(c.name)}</span><span class="pr"><span class="cp">${c.ch} h</span>${c.opens.length ? `<span class="cp op">Opens ${c.opens.length}</span>` : ''}</span><small>${c.rem ? 'Placement course · not in plan hours' : where(c)}${c.req.co.some(x => !passed.has(x)) ? ' · take with ' + esc(c.req.co.filter(x => !passed.has(x)).map(nm).join(', ')) : ''}</small></label></li>`).join('')}</ul>` : '<p class="empty">Nothing is ready yet. Tick the courses you passed.</p>'}`;
  $('#barTxt').textContent = `Next semester: ${plan.size} course${plan.size === 1 ? '' : 's'} · ${h} h`;
 }
 function renderTop(){
@@ -834,9 +1032,12 @@ function renderTop(){
  $('#footPlan').textContent = FOOT[P.id] || FOOT[P.plan];
  $('.bar .d').style.width = (100*HD/total) + '%'; $('.bar .n').style.width = (100*HN/total) + '%'; $('.bar .p').style.width = (100*pp/total) + '%';
  $('#nums').innerHTML = `<b>${HD}</b> of ${total} hours done${HN ? ` <span class="nw">· ${HN} h now</span>` : ''}`;
- const n = s => P.courses.filter(c => ST[c.id] === s && vis(c)).length;
- $('#legend').innerHTML = `<li><span class="sw done"></span>Done ${n('done')}</li>${n('now') ? `<li><span class="sw now"></span>Studying now ${n('now')}</li>` : ''}<li><span class="sw ready"></span>Ready now ${n('ready')}</li><li><span class="sw locked"></span>Locked ${n('locked')}</li><li><span class="sw next"></span>Next semester ${ph} h</li>`;
- $('#ex').hidden = !example; $('#ex').textContent = P.exText + ' Press Start fresh to use your own courses.'; $('#undo').disabled = !hist.length; $('#undo').style.opacity = hist.length ? 1 : .5;
+ const n = s => P.courses.filter(c => ST[c.id] === s && vis(c)).length, cnt = {done: n('done'), now: n('now'), ready: n('ready'), locked: n('locked')};
+ if (FILTER === 'now' && !cnt.now) FILTER = '';
+ const pill = (f, label, val) => `<li><button type="button" class="fp" data-f="${f}" aria-pressed="${FILTER === f}"><span class="sw ${f}"></span>${label} <b>${val}</b></button></li>`;
+ $('#legend').innerHTML = pill('done', 'Done', cnt.done) + (cnt.now ? pill('now', 'Studying now', cnt.now) : '') + pill('ready', 'Ready now', cnt.ready) + pill('locked', 'Locked', cnt.locked) + pill('next', 'Next semester', `${ph} h`);
+ $('#tabP').textContent = `Next semester · ${ph} h`;
+ $('#ex').hidden = !example; $('#ex').textContent = P.exText + ' Press Start fresh to use your own courses.'; $('#undo').disabled = !hist.length;
 }
 
 // ---------- "How to use the map": five steps that tick themselves off ----------
@@ -846,9 +1047,9 @@ const gdSet = k => { if (!GD[k]) { GD[k] = 1; store.set('cmapc:guide', GD); } };
 const GSTEPS = [
  ['p', 'Choose your plan', 'Type the first two digits of your student ID, then pick your degree and major.'],
  ['c', 'Add your courses', 'Upload your study plan PDF in Arabic, or tick the courses you passed.'],
- ['d', 'See what you can take', 'Courses with a solid outline are ready. Tap one to see what it needs and what it opens.'],
- ['n', 'Plan next semester', 'In Next semester, tick the courses you want until you reach your hours.'],
- ['h', 'Check your Pearson status', 'If your degree has HNC or HND courses, tick the Pearson box to see your danger level.']];
+ ['d', 'See what you can take', 'Ready courses are white with an open circle. Tap one to see what it needs and what it opens.'],
+ ['n', 'Plan next semester', 'In Next semester, tick the courses you want until you reach your target hours.'],
+ ['h', 'Check your Pearson status', 'If your degree has HNC or HND courses, turn on the Pearson switch to see your danger level.']];
 function gDone(k){
  if (!P) return false;
  if (k === 'p') return !!GD.p || !!SRC || !example;
@@ -870,11 +1071,32 @@ function gGo(k){
  if (k === 'p') return show($('#sid'));
  if (k === 'c') return show($('#upBtn'));
  if (k === 'd') { const t = board.querySelector('.t.ready .tb') || board.querySelector('.t .tb'); return show(t); }
- if (k === 'n') { const p = $('#plan'); return show(p, p.querySelector('input[data-pl]') || p); }
+ if (k === 'n') { SIDE = 'plan'; lastSel = sel; applySide(); const p = $('#plan'); return show(p, p.querySelector('input[data-pl]') || p); }
  return show($('#hnBox'));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-gstep]'); if (b) gGo(b.dataset.gstep); });
-function render(){ compute(); renderTop(); renderBoard(); renderDetail(); renderPlan(); pearList(); if (sel) gdSet('d'); renderGuide(); }
+function render(){ if (!P) return; compute(); renderTop(); renderBoard(); renderDetail(); renderPlan(); pearList(); if (sel) gdSet('d'); renderGuide(); applySide(); }
+const STABS = [$('#tabD'), $('#tabP')];
+function applySide(){
+ if (sel !== lastSel) { SIDE = sel ? 'detail' : 'plan'; lastSel = sel; }
+ $('.side').dataset.tab = SIDE;
+ STABS.forEach(b => { const on = (b.id === 'tabD') === (SIDE === 'detail'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+}
+$('.stabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (!b) return; SIDE = b.id === 'tabD' ? 'detail' : 'plan'; lastSel = sel; applySide(); });
+$('.stabs').addEventListener('keydown', e => {
+ const k = e.key; if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(k)) return;
+ e.preventDefault(); SIDE = k === 'Home' ? 'detail' : k === 'End' ? 'plan' : SIDE === 'detail' ? 'plan' : 'detail'; lastSel = sel; applySide();
+ (SIDE === 'detail' ? STABS[0] : STABS[1]).focus();
+});
+// Status pills: press one to show only those courses; press it again to show all.
+$('#legend').addEventListener('click', e => {
+ const b = e.target.closest('[data-f]'); if (!b || !P) return;
+ const f = b.dataset.f; FILTER = FILTER === f ? '' : f; renderTop(); renderBoard();
+ const nb = $(`#legend [data-f="${f}"]`); if (nb) nb.focus();
+});
+// The top bar stays on screen on wide windows: keep its height for the sticky side panel and for scrolling to a course.
+const TOPB = $('#top'), setHdr = () => document.documentElement.style.setProperty('--hdr', (getComputedStyle(TOPB).position === 'sticky' ? TOPB.offsetHeight : 0) + 'px');
+new ResizeObserver(setHdr).observe(TOPB); addEventListener('resize', setHdr); setHdr();
 function tick(id){
  hist.push([[...passed], [...plan], [...now]]);
  if (passed.has(id)) passed.delete(id); else { passed.add(id); now.delete(id); }
@@ -927,8 +1149,8 @@ function pickers(){
  if (YEAR === 'pre' || YEAR === 'new') return;
  $('#deg').innerHTML = DEGS(planOf(YEAR)).map(([k, l]) => `<button data-d="${k}" aria-pressed="${k === DK}">${l}</button>`).join('');
  const okM = MAJS(DK, planOf(YEAR)).map(x => x[0]);
- $('#maj').innerHTML = ALLMAJ.map(([k, l, s]) => okM.includes(k) ? `<button data-m="${k}" aria-pressed="${k === MK}"><span class="lg">${l}</span><span class="sh">${s}</span></button>`
-  : `<button data-m="${k}" aria-pressed="false" disabled title="${majWhy(k, DK)}"><span class="lg">${l}</span><span class="sh">${s}</span><span class="vh">: ${majWhy(k, DK)}</span></button>`).join('');
+ $('#maj').innerHTML = ALLMAJ.map(([k, l, s]) => okM.includes(k) ? `<button data-m="${k}" aria-pressed="${k === MK}" title="${l}">${s}<span class="vh"> (${l})</span></button>`
+  : `<button data-m="${k}" aria-pressed="false" disabled title="${majWhy(k, DK)}">${s}<span class="vh"> (${l}): ${majWhy(k, DK)}</span></button>`).join('');
 }
 function fit(y, d, m){ const pl = planOf(y); if (pl) { if (!DEGS(pl).some(x => x[0] === d)) d = 'bsc'; if (!MAJS(d, pl).some(x => x[0] === m)) m = MAJS(d, pl)[0][0]; } return [y, d, m]; }
 const hashOf = (y, d, m) => y === 'pre' ? 'before-2022' : y === 'new' ? 'after-2026' : `${y}-${d}-${m}`;
@@ -954,13 +1176,15 @@ function renderPre(){
   ? `<div class="msg"><h2>No plan for this ID yet</h2><p>${p} are not on this map yet. Check that you typed the first two digits of your student ID, or ask your academic advisor which plan you follow.</p></div>`
   : `<div class="msg"><h2>This map starts with the 2022 plans</h2><p>${p} may be on an older study plan that is not on this map yet. Check that you typed the first two digits of your student ID, or ask your academic advisor which plan you follow and what you still need.</p></div>`;
 }
-$('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); renderBoard(); });
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && query) { const c = P.courses.find(c => c.name.toLowerCase().includes(query) || c.code.includes(query)); if (c) go(c.id); } });
-$('#undo').addEventListener('click', () => { const h = hist.pop(); if (!h) return; passed = new Set(h[0]); plan = new Set(h[1]); if (h[2]) now = new Set(h[2]); save(); render(); });
+$('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); if (P) renderBoard(); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && query && P) { const c = P.courses.find(c => c.name.toLowerCase().includes(query) || c.code.includes(query)); if (c) go(c.id); } });
+$('#undo').addEventListener('click', () => { if (!P) return; const h = hist.pop(); if (!h) return; passed = new Set(h[0]); plan = new Set(h[1]); if (h[2]) now = new Set(h[2]); save(); render(); });
 let armed = 0;
 $('#clear').addEventListener('click', e => {
- if (!armed) { armed = setTimeout(() => { armed = 0; e.target.textContent = 'Start fresh'; }, 3500); e.target.textContent = 'Clear all ticks?'; return; }
- clearTimeout(armed); armed = 0; e.target.textContent = 'Start fresh';
+ if (!P) return;
+ const bl = $('#clear .bl');
+ if (!armed) { armed = setTimeout(() => { armed = 0; bl.textContent = 'Start fresh'; }, 3500); bl.textContent = 'Clear all ticks?'; return; }
+ clearTimeout(armed); armed = 0; bl.textContent = 'Start fresh';
  hist.push([[...passed], [...plan], [...now]]); passed = new Set(); plan = new Set(); now = new Set(); SRC = null; compute(); sel = null; save(); render();
 });
 $('#seePlan').addEventListener('click', () => $('#plan').scrollIntoView({behavior:'smooth'}));
@@ -1140,14 +1364,19 @@ function applyPlan(res, p){
  return {passed: [...ok], now: [...nw], pl: [...pl], src: {when, done: [...ok].filter(x => !idx.get(x).rem).length, now: nw.size,
   pl: [...pl].map(x => idx.get(x).name), out, miss, unk, extra, gpTrain, fail: notp, fails, att, efail, py, lastSem, adm: +res.head.adm || 0, v: SRCV}};
 }
+let upSeq = 0;
 async function importPdf(f){
- const msg = $('#pdfMsg'), btn = $('#upBtn');
- const say = (h, bad) => { msg.hidden = false; msg.className = 'pdfmsg' + (bad ? ' bad' : ''); msg.innerHTML = h; };
+ const my = ++upSeq, live = () => my === upSeq, msg = $('#pdfMsg'), btn = $('#upBtn');
+ btn.removeAttribute('aria-busy');
+ const say = (h, bad) => { if (!live()) return; msg.hidden = false; msg.className = 'pdfmsg' + (bad ? ' bad' : ''); msg.innerHTML = h; };
  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return say('<b>That is not a PDF.</b> Upload the study plan PDF from the registration system.', 1);
  if (f.size > 25e6) return say('<b>That file is too big to be a study plan.</b> Upload the study plan PDF from the registration system.', 1);
  btn.setAttribute('aria-busy', 'true'); say('Reading your study plan…');
  try {
-  const pages = await pdfText(await f.arrayBuffer());
+  const buf = await f.arrayBuffer();
+  if (!live()) return;
+  const pages = await pdfText(buf);
+  if (!live()) return;
   if (pages.reduce((a, p) => a + p.items.length, 0) < 30) return say('<b>This PDF has no text the map can read.</b> It was probably saved with Print. Download your study plan again with the registration system’s own download button, then upload that file.', 1);
   const txt = pages.map(p => p.items.map(o => o.t).join(' ')).join(' '), nAr = (txt.match(/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length, nLa = (txt.match(/[A-Za-z]/g) || []).length;
   if (nLa >= 200 && nAr < 0.1 * (nAr + nLa)) return say('<b>This looks like the English version of your study plan.</b> The map can read only the Arabic version. Download your study plan (خطة الطالب الدراسية) in Arabic from the registration system, then upload that file.', 1);
@@ -1158,13 +1387,14 @@ async function importPdf(f){
   const {p, d, m} = pick, st = applyPlan(res, p), key = (p.plan === '2022' ? 'cmap:' : 'cmap26:') + p.id, old = store.get(key);
   store.set(key, {passed: st.passed, plan: [], target: (old && old.target) || 16, pl: st.pl, now: st.now, src: st.src});
   try { Object.keys(mem()).filter(k => (k.startsWith('cmap:') || k.startsWith('cmap26:')) && k !== key).forEach(k => mem().removeItem(k)); } catch (e) {}
+  Object.keys(RAM).filter(k => (k.startsWith('cmap:') || k.startsWith('cmap26:')) && k !== key).forEach(k => delete RAM[k]);
   // File the plan under the admission year (the first two digits of the student ID) when it uses the same plan family.
   const ay = st.src.adm ? String(st.src.adm) : '';
   goTo(ay && planOf(ay) === p.plan ? ay : pick.y, d, m);
-  say(`<b>Done.</b> Your ${planName(p)} (${esc(p.degree)} · ${esc((MAJS(d, p.plan).find(x => x[0] === m) || [, ''])[1])}) is filled in from your PDF. The summary is at the top of the map.`);
+  say(`<b>Done.</b> Your ${planName(p)} (${esc(p.degree)} · ${esc((MAJS(d, p.plan).find(x => x[0] === m) || [, ''])[1])}) is filled in from your PDF. The summary is at the top of the map.${store.failed ? ' <b>This browser is blocking saved data</b>, so the map will forget your courses when you reload or close this page.' : ''}`);
  } catch (err) {
   say(err && err.message === 'nolib' ? '<b>The PDF reader could not load.</b> Check your internet connection and try again.' : '<b>This file could not be opened.</b> Download your study plan again from the registration system and try once more.', 1);
- } finally { btn.removeAttribute('aria-busy'); }
+ } finally { if (live()) btn.removeAttribute('aria-busy'); }
 }
 $('#upBtn').addEventListener('click', () => $('#pdf').click());
 $('#shared').checked = SHARED;
@@ -1181,12 +1411,25 @@ $('#pdf').addEventListener('change', e => { const f = e.target.files && e.target
 const dlg = $('#rules');
 let ruleFrom = null;
 dlg.addEventListener('close', () => { if (ruleFrom && document.contains(ruleFrom)) ruleFrom.focus(); });
+const RT = [...dlg.querySelectorAll('.rtabs [role=tab]')];
+function rTab(t, focus){
+ RT.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
+ if (focus) t.focus();
+}
+dlg.querySelector('.rtabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) { rTab(b); dlg.scrollTop = 0; } });
+dlg.querySelector('.rtabs').addEventListener('keydown', e => {
+ const i = RT.indexOf(document.activeElement); if (i < 0) return;
+ const j = e.key === 'ArrowRight' ? (i + 1) % RT.length : e.key === 'ArrowLeft' ? (i + RT.length - 1) % RT.length : e.key === 'Home' ? 0 : e.key === 'End' ? RT.length - 1 : -1;
+ if (j < 0) return; e.preventDefault(); rTab(RT[j], true); dlg.scrollTop = 0;
+});
 function openRules(sec, from){
  ruleFrom = from || document.activeElement;
  pearList();
  if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
- const d = sec && dlg.querySelector('#' + sec);
- if (d) { d.open = true; requestAnimationFrame(() => d.scrollIntoView({block: 'start'})); } else dlg.querySelector('.rb').scrollTop = 0;
+ const d = sec && dlg.querySelector('#' + sec), pn = d && d.closest('[role=tabpanel]');
+ rTab(pn ? RT.find(b => b.getAttribute('aria-controls') === pn.id) : RT[0]);
+ dlg.scrollTop = 0;
+ if (d && d !== pn.firstElementChild) requestAnimationFrame(() => { dlg.scrollTop += d.getBoundingClientRect().top - dlg.querySelector('.rhd').getBoundingClientRect().bottom - 12; });
 }
 $('#rulesBtn').addEventListener('click', e => openRules('', e.currentTarget));
 $('#rulesX').addEventListener('click', () => dlg.close());
@@ -1201,7 +1444,7 @@ function route(){
  [YEAR, DK, MK] = fit(y, d, m);
  store.set('cmapc:last', hashOf(YEAR, DK, MK));
  document.body.classList.toggle('pre', YEAR === 'pre' || YEAR === 'new');
- if (YEAR === 'pre' || YEAR === 'new') { P = null; SRC = null; renderPre(); return; }
+ if (YEAR === 'pre' || YEAR === 'new') { P = null; SRC = null; hist = []; renderPre(); return; }
  // A link saved before version 25 may carry the plan year; on the first open, use the admission year from the PDF instead
  // (the first two digits of the student ID), when it belongs to the same plan family.
  if (firstRoute) {
@@ -1213,6 +1456,11 @@ function route(){
 }
 let firstRoute = true;
 addEventListener('hashchange', route);
+addEventListener('storage', e => {
+ if (SHARED || !e.key) return;
+ if (e.key === 'cmapc:hn') { HNQ = e.newValue != null; $('#hnBox').checked = HNQ; hnHint(); render(); return; }
+ if (P && e.key === (P.plan === '2022' ? 'cmap:' : 'cmap26:') + P.id) { const keep = sel; load(P.id); if (keep && byId[keep]) { sel = keep; render(); } }
+});
 route();
 }
 </script>
