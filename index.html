@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'none'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>try{var m=(localStorage.getItem("cmapc:shared")==="1"?sessionStorage:localStorage).getItem("cmapc:theme");if(m)document.documentElement.dataset.theme=JSON.parse(m)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,6 +58,11 @@ svg{flex:none}
 .tb1{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;min-height:64px;padding-top:10px;padding-bottom:10px}
 .brand{display:flex;align-items:center;gap:10px;margin:0;font-size:23px;line-height:1;font-weight:800;font-stretch:76%;white-space:nowrap}
 .brand svg{width:32px;height:32px}
+.stp{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surf);display:inline-grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
+.pick .stp{margin-left:6px}
+.sth{display:flex;align-items:center;gap:10px;margin:4px 2px 10px;font-size:20px;line-height:1.15;font-weight:800;font-stretch:78%}
+.sth .stp{width:28px;height:28px;font-family:var(--ff);font-stretch:100%;font-size:14.5px}
+.src+.sth,.pst+.sth{margin-top:18px}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surf2)}
 .yr{display:flex;align-items:center;gap:7px;padding:0 2px 0 12px;font-weight:700;font-size:14px;color:var(--ink)}
 .yr input{font:700 16px var(--ff);width:3em;height:34px;border-radius:999px;border:1px solid var(--line2);padding:0 6px;text-align:center;letter-spacing:.08em;background:var(--surf);color:var(--ink)}
@@ -83,7 +88,7 @@ svg{flex:none}
 /* ---------- intro and progress card ---------- */
 .lead{padding-top:16px}
 .sub{margin:0;max-width:78ch;color:var(--mute);font-size:15px}
-.idh{margin:4px 0 0;font-size:13.5px;color:var(--mute);max-width:110ch}.idh b{color:var(--ink)}
+.idh{margin:10px 0 0;font-size:13.5px;color:var(--mute);max-width:110ch}.idh b{color:var(--ink)}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
 .deck{margin-top:14px;padding:16px 18px}
 .pl{margin:0 0 10px;font-size:14px;color:var(--mute)}.pl b{color:var(--ink)}
@@ -116,7 +121,7 @@ svg{flex:none}
 input[role=switch]{-webkit-appearance:none;appearance:none;margin:0;flex:none;width:40px;height:22px;border-radius:999px;cursor:pointer;background-color:var(--swoff);background-image:radial-gradient(circle,#fff 0 7.5px,transparent 8.5px);background-size:22px 22px;background-repeat:no-repeat;background-position:0 50%;transition:background-position .18s,background-color .18s}
 input[role=switch]:checked{background-color:var(--done);background-position:18px 50%}
 .hnl{color:var(--link);font-size:14px;font-weight:600;text-underline-offset:2px}
-.hnh{margin:0;flex-basis:100%;font-size:13.5px;color:var(--mute);max-width:80ch;padding-left:50px}
+.hnh{margin:0;flex-basis:100%;font-size:13.5px;color:var(--mute);max-width:80ch;padding-left:84px}
 .under{display:grid;gap:8px;margin-top:10px}
 .uph{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--mute);max-width:100ch}.uph svg{width:17px;height:17px;margin-top:1px;color:var(--ind)}.uph b{color:var(--ink)}
 .pdfmsg{margin:0;font-size:14.5px;border-radius:12px;padding:10px 14px;background:var(--doneBg);border:1px solid var(--doneLn);max-width:90ch}
@@ -125,7 +130,8 @@ input[role=switch]:checked{background-color:var(--done);background-position:18px
 /* ---------- guide ---------- */
 #guide{display:none}
 body.pre .gmini{display:none!important}
-@media (min-width:1800px){body:not(.pre) #guide{display:block;position:absolute;top:18px;bottom:40px;right:calc(100% - clamp(16px,3vw,32px) + 28px);width:250px}.gmini{display:none!important}}
+#main{position:relative}
+@media (min-width:1800px){body:not(.pre) #guide{display:block;position:absolute;top:16px;bottom:40px;right:calc(50% + 640px - clamp(16px,3vw,32px) + 28px);width:250px}.gmini{display:none!important}}
 .gi{position:sticky;top:calc(var(--hdr,0px) + 16px);background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 10px 10px}
 .gi h2{font-size:19px;line-height:1.1;margin:0 8px 10px;font-weight:800;font-stretch:78%}
 .gsteps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
@@ -137,12 +143,31 @@ body.pre .gmini{display:none!important}
 .gs.dn .gn{background:var(--done);border-color:var(--done);color:#fff}
 .gt{display:block;font-weight:700;font-size:14.5px;line-height:1.25;padding-top:4px}.gs.dn .gt{color:var(--mute)}
 .gd{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
-.gmini{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:0 12px;max-width:640px}
-.gmini summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;list-style:none}
-.gmini summary::-webkit-details-marker{display:none}
-.gmini summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .15s}
-.gmini[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-.gmini summary span{color:var(--mute);font-weight:500}.gmini .gsteps{padding-bottom:10px}
+.gmini{margin-top:16px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px}
+.gmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 2px 10px}
+.gmh h2{margin:0;font-size:20px;line-height:1.15;font-weight:800;font-stretch:78%}
+.gmh h2 span{font-family:var(--ff);font-stretch:100%;font-size:14px;font-weight:500;color:var(--mute)}
+.gmini .gsteps{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.gmini .gs{height:100%;border:1px solid var(--line);background:var(--surf)}
+.gmini .gs:hover{background:var(--surf2)}
+.gmini .gs[aria-current=step]{border-color:color-mix(in srgb,var(--act) 55%,var(--line));background:color-mix(in srgb,var(--act) 5%,var(--surf))}
+.gmini .gs.dn{background:var(--doneBg);border-color:var(--doneLn)}
+.gmini .gs[aria-current=step] .gd{color:var(--lockInk)}
+@media (max-width:640px){.gmini{margin-top:12px;padding:12px 10px 10px}.gmini .gsteps{gap:6px}}
+.vids{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.vl{font-size:13.5px;font-weight:600;color:var(--mute)}
+.vb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px 0 6px;font-size:14px;font-weight:600}
+.vb:hover{background:var(--surf2)}
+.vb svg{width:24px;height:24px;color:var(--act)}
+.gi .vids{margin:10px 6px 2px;padding-top:10px;border-top:1px solid var(--line)}.gi .vl{flex-basis:100%}.gi .vb{width:100%;justify-content:flex-start;text-align:left;border-radius:12px;padding:6px 12px 6px 6px;line-height:1.3}
+/* video player */
+.vdlg{border:0;padding:0;width:min(960px,calc(100% - 24px));max-width:none;border-radius:16px;background:var(--surf);color:var(--ink);box-shadow:0 24px 60px rgb(15 23 42/.35);overflow:hidden}
+.vdlg::backdrop{background:rgb(15 23 42/.7)}
+.vhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;border-top:4px solid var(--act)}
+.vhd h2{margin:0;font-size:21px;line-height:1.15;font-weight:800;font-stretch:78%}
+.vhd p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.vdlg video{display:block;width:100%;max-height:calc(100vh - 140px);background:#000}
+.vmiss{margin:0;padding:28px 18px 32px;font-size:15px;color:var(--mute);text-align:center}
 
 /* ---------- board ---------- */
 .main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding-top:18px;padding-bottom:40px}
@@ -262,6 +287,7 @@ body.pre .prog,body.pre .drow,body.pre .side,body.pre #barM,body.pre #deg,body.p
 .stabs button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh)}
 @media (min-width:1020px){.side[data-tab=plan] #detail,.side[data-tab=detail] #plan{display:none}}
 .side .card{padding:18px}
+.planw .sth{margin-top:2px}
 .card h2{font-size:23px;line-height:1.1;margin:0 0 6px;font-weight:800;font-stretch:78%}
 .code{color:var(--mute);font-size:13.5px;margin:0 0 10px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
@@ -397,7 +423,7 @@ body.pre .prog,body.pre .drow,body.pre .side,body.pre #barM,body.pre #deg,body.p
 .deck{padding:14px}
 .prog{grid-template-columns:minmax(0,1fr)}.nums b{font-size:24px}
 .tools{width:100%}.tools input{flex:1 1 100%;width:auto}.tools .ghost{flex:1}
-.hnh{padding-left:0}
+.hnh{padding-left:0}.yr{padding-left:6px}
 .key .rl{margin-left:0}
 .rtabs{grid-template-columns:1fr 1fr}
 .rhd h2{font-size:21px}
@@ -412,37 +438,37 @@ body.pre .prog,body.pre .drow,body.pre .side,body.pre #barM,body.pre #deg,body.p
  <div class="wrap tb1">
   <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--act)"/><path d="M16 8.2 5 13.4l11 5.2 11-5.2z" fill="#fff"/><path d="M9.8 16.4v4.5c0 1.7 2.8 3.4 6.2 3.4s6.2-1.7 6.2-3.4v-4.5L16 19.3z" fill="#fff"/><path d="M25.4 14.3v5.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>Course Map</h1>
   <div class="pick"><label class="yr" for="sid"><span class="vh">My student </span>ID<span class="vh"> starts with</span><input id="sid" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="24" aria-describedby="sidHint"></label><div class="seg" id="deg" role="group" aria-label="Program"></div><div class="seg" id="maj" role="group" aria-label="Major"></div></div>
-  <div class="acts"><button type="button" class="ghost rbtn" id="rulesBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Rules</button><button type="button" class="upb" id="upBtn" aria-describedby="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Upload PDF</button><input type="file" id="pdf" accept="application/pdf,.pdf" hidden aria-label="Study plan PDF"></div>
+  <div class="acts"><button type="button" class="ghost rbtn" id="rulesBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Rules</button><span class="stp" aria-hidden="true">1</span><button type="button" class="upb" id="upBtn" aria-describedby="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>Upload PDF</button><input type="file" id="pdf" accept="application/pdf,.pdf" hidden aria-label="Study plan PDF"></div>
   <button type="button" class="ghost thm" id="themeBtn" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>
  </div>
 </header>
 <main id="main">
+ <aside id="guide" aria-labelledby="guideT"><div class="gi"><h2 id="guideT">How to use the map</h2><ol class="gsteps" id="guideList"></ol><div class="vids"><span class="vl">Watch how:</span><button type="button" class="vb" data-vid="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg>Video 1: Download your study plan in Arabic</button><button type="button" class="vb" data-vid="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg>Video 2: How to use the Course Map</button></div></div></aside>
 <div class="wrap lead">
- <p class="sub">Upload your study plan PDF, or type the first two digits of your student ID and pick your program and major. Tick the courses you passed, and the map shows which ones you can take next. Tap a course to see what it needs and what it opens up.</p>
- <p class="idh" id="sidHint">IDs starting with <b>22, 23, 24 or 25</b> use the 2022 guidance plans (Game Design Technician students use the 2023 plan). IDs starting with <b>26</b> use the 2026–2027 guidance plans.</p>
+ <section class="gmini" id="gmini" aria-labelledby="gminiT"><div class="gmh"><h2 id="gminiT">How to use the map <span id="gminiN"></span></h2><div class="vids"><span class="vl">Watch how:</span><button type="button" class="vb" data-vid="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg>Video 1: Download your study plan in Arabic</button><button type="button" class="vb" data-vid="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M10 8.2v7.6l6-3.8z" fill="#fff"/></svg>Video 2: How to use the Course Map</button></div></div><ol class="gsteps" id="gminiList"></ol></section>
+ <p class="idh" id="sidHint">No PDF? IDs starting with <b>22, 23, 24 or 25</b> use the 2022 guidance plans (Game Design Technician students use the 2023 plan). IDs starting with <b>26</b> use the 2026–2027 guidance plans.</p>
  <section class="card deck" aria-label="Your progress">
   <p class="pl" id="planLine"></p>
   <div class="prog"><p class="nums" id="nums"></p><div class="bar" aria-hidden="true"><i class="d"></i><i class="n"></i><i class="p"></i></div></div>
   <div class="drow"><ul class="legend" id="legend" aria-label="Show only these courses on the map"></ul><div class="tools"><input id="q" type="search" placeholder="Find a course" aria-label="Find a course"><button type="button" class="ghost" id="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="bl">Undo</span></button><button type="button" class="ghost" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5M20.5 3.5v5h-5M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3.5 15.5M3.5 20.5v-5h5"/></svg><span class="bl">Start fresh</span></button></div></div>
   <p class="ex" id="ex" hidden></p>
-  <div class="dsw"><div class="hnr"><label class="swl hn"><input type="checkbox" role="switch" id="hnBox" aria-describedby="hnHint"><span>Pearson BTEC Higher Nationals in Computing (General)</span></label><a class="hnl" href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">What is this?</a><p class="hnh" id="hnHint" aria-live="polite"></p></div><label class="swl shr"><input type="checkbox" role="switch" id="shared">Shared computer: forget my courses when I close this tab</label></div>
+  <div class="dsw"><div class="hnr"><label class="swl hn"><span class="stp" aria-hidden="true">4</span><input type="checkbox" role="switch" id="hnBox" aria-describedby="hnHint"><span>Pearson BTEC Higher Nationals in Computing (General)</span></label><a class="hnl" href="https://qualifications.pearson.com/en/qualifications/btec-higher-nationals/computing-2022.html" target="_blank" rel="noopener noreferrer">What is this?</a><p class="hnh" id="hnHint" aria-live="polite"></p></div><label class="swl shr"><input type="checkbox" role="switch" id="shared">Shared computer: forget my courses when I close this tab</label></div>
  </section>
  <div class="under">
   <p class="uph" id="uph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Download your study plan <b>in Arabic</b> with the registration system’s own download button: the map can’t read the English version. The file is read on this device only, and your name and ID are ignored.</span></p>
   <p class="pdfmsg" id="pdfMsg" role="status" hidden></p>
-  <details class="gmini" id="gmini"><summary>How to use the map <span id="gminiN"></span></summary><ol class="gsteps" id="gminiList"></ol></details>
  </div>
 </div>
 <div class="wrap main">
- <aside id="guide" aria-labelledby="guideT"><div class="gi"><h2 id="guideT">How to use the map</h2><ol class="gsteps" id="guideList"></ol></div></aside>
  <div id="board"></div>
  <aside class="side" data-tab="plan">
   <div class="stabs" role="tablist" aria-label="Side panel"><button type="button" role="tab" id="tabD" aria-controls="detail" aria-selected="false" tabindex="-1">Course details</button><button type="button" role="tab" id="tabP" aria-controls="plan" aria-selected="true">Next semester</button></div>
   <section class="card" id="detail" role="tabpanel" aria-labelledby="tabD" aria-live="polite"></section>
-  <section class="card planc" id="plan" role="tabpanel" aria-labelledby="tabP"></section>
+  <section class="planw" id="plan" role="tabpanel" aria-labelledby="tabP"></section>
  </aside>
 </div>
 </main>
+<dialog class="vdlg" id="vdlg" aria-labelledby="vT"><div class="vhd"><div><h2 id="vT"></h2><p id="vS"></p></div><button type="button" class="rx" id="vX" aria-label="Close the video">×</button></div><video id="vEl" controls playsinline preload="none"></video><p class="vmiss" id="vMiss" hidden>This video isn’t ready yet. Please check back soon.</p></dialog>
 <div id="barM" role="region" aria-label="Next semester"><span id="barTxt"></span><button id="seePlan">See plan</button></div>
 <dialog class="rules" id="rules" aria-labelledby="rulesT">
  <div class="rhd"><h2 id="rulesT">Rules that affect your plan</h2><p class="rsub">A short summary of HTU's 2026 rules for students whose degree includes Pearson HNC and HND courses.</p><button type="button" class="rx" id="rulesX" aria-label="Close the rules">×</button>
@@ -515,8 +541,8 @@ body.pre .prog,body.pre .drow,body.pre .side,body.pre #barM,body.pre #deg,body.p
  <div class="fgrid">
   <div><h2>About this map</h2>
    <p>Unofficial helper. Always check with your academic advisor before you register. The HNC and HND status, danger level and Pearson course list are for students on Pearson BTEC Higher Nationals in Computing (General); they stay locked until you turn on that switch at the top.</p>
-   <p>Your plan depends on your student ID: IDs starting with 22, 23, 24 or 25 use the 2022 guidance plans (the 2023 plan for Game Design Technician students), and IDs starting with 26 use the 2026–2027 guidance plans. Then pick your program (Bachelor, Technical or Technician) and your major. Only the first two digits of your ID are used, and nothing leaves your browser. Ask your advisor if you are not sure which plan is yours.</p>
-   <p>Or upload the study plan PDF you download from the registration system, in Arabic (the map can’t read the English version): the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A new upload replaces the courses saved before, for every plan. A PDF made with Print has no text the map can read.</p>
+   <p>Upload the study plan PDF you download from the registration system, in Arabic (the map can’t read the English version): the map picks your plan, ticks the courses you passed, marks the ones you are studying now, and sets your placement courses. The file is read in your browser and never sent anywhere. Your name and ID are ignored, and only the list of courses is saved. A new upload replaces the courses saved before, for every plan. A PDF made with Print has no text the map can read.</p>
+   <p>No PDF? Then your plan depends on your student ID: IDs starting with 22, 23, 24 or 25 use the 2022 guidance plans (the 2023 plan for Game Design Technician students), and IDs starting with 26 use the 2026–2027 guidance plans. Then pick your program (Bachelor, Technical or Technician) and your major. Only the first two digits of your ID are used, and nothing leaves your browser. Ask your advisor if you are not sure which plan is yours.</p>
   </div>
   <div><h2>Good to know</h2>
    <p id="footPlan"></p>
@@ -577,6 +603,7 @@ const TICKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 
 const OKI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 let FILTER = '', SIDE = 'plan', lastSel = null;
+const STEP = n => `<span class="stp" aria-hidden="true">${n}</span><span class="vh">Step ${n}: </span>`;
 const FOOT = {'2022':'The 2022 plans come from the updated 2022 guidance plans, which give each course a year and a semester.',
  '2026':'The 2026-27 plans come from the 2026-27 guidance plans, which give each course a year and a semester.'};
 FOOT['TN23-GDD'] = 'The 2023 Game Design Technician plan comes from its guidance plan, which gives each course a year and a semester.';
@@ -931,7 +958,7 @@ function pearsonCard(){
 function renderBoard(){
  const R = rel(); let lastY = '';
  const keyHtml = `<div class="key" aria-label="Key"><span><i style="background:var(--cU)"></i>University</span><span><i style="background:var(--cC)"></i>College</span><span><i style="background:var(--cD)"></i>Department</span>${P.courses.some(c => c.group === 'elective') ? '<span><i style="background:var(--cE)"></i>Electives</span>' : ''}<span><span class="un">${STAR}</span>one star for each course it opens</span><span><span class="pk hnc">HNC</span><span class="pk hnd">HND</span>Pearson level</span><button class="rl ar" data-rule="r-pearson">See all Pearson courses</button></div>`;
- board.innerHTML = '<h2 class="vh">Your courses, semester by semester</h2><svg id="wires"></svg>' + srcCard() + pearsonCard() + keyHtml + sems().map(k => {
+ board.innerHTML = '<svg id="wires"></svg>' + srcCard() + (SRC ? `<h2 class="sth">${STEP(4)}Check your Pearson status</h2>` : '') + pearsonCard() + `<h2 class="sth">${STEP(2)}See what you can take</h2>` + keyHtml + sems().map(k => {
   const y = P.rows[k].t, all = P.courses.filter(c => c.r === k), cs = all.filter(vis);
   if (all.some(c => c.rem)) {
    const chips = all.map(c => `<button class="chip" data-plc="${esc(c.id)}" aria-pressed="${PL.has(c.id)}">${esc(c.name.replace(' Elementary Intensive + Lab', ''))}</button>`).join('');
@@ -1017,12 +1044,12 @@ function renderPlan(){
  if (h > cap) warns.push(SUM ? 'A summer semester allows up to 10 hours (expected graduates may take 3 more).' : 'A regular semester allows up to 18 hours. Expected graduates may take 3 more.');
  if (h > target) warns.push(`That is ${h - target} hours more than you wanted.`);
  const pct = Math.round(100 * h / target);
- $('#plan').innerHTML = `<h2>Next semester</h2>
+ $('#plan').innerHTML = `<h2 class="sth">${STEP(3)}Plan next semester</h2><div class="card planc">
   <div class="tg"><span id="tgL">Target</span><span class="step" role="group" aria-labelledby="tgL"><button data-h="-1" aria-label="Fewer hours">−</button><output>${target}</output><button data-h="1" aria-label="More hours">+</button></span><small>hours</small></div>
   <label class="sm"><input type="checkbox" role="switch" id="summer" ${SUM ? 'checked' : ''}>Next semester is a summer semester</label>
   <div class="meter"><div class="mbar${h > target || h > cap ? ' over' : ''}" role="img" aria-label="${h} of ${target} target hours"><i style="width:${Math.min(100, pct)}%"></i></div><p class="tot"><b>${h}</b> / ${target} hours · ${plan.size} course${plan.size === 1 ? '' : 's'} · ${pct}%</p></div>
   ${warns.length ? `<div class="wbox">${warns.map(w => `<p class="warn">${esc(w)}</p>`).join('')}</div>` : ''}
-  ${r.length ? `<ul class="plist">${r.map(c => `<li><label><input type="checkbox" data-pl="${esc(c.id)}" ${plan.has(c.id) ? 'checked' : ''}><span class="pnm">${esc(c.name)}</span><span class="pr"><span class="cp">${c.ch} h</span>${c.opens.length ? `<span class="cp op">Opens ${c.opens.length}</span>` : ''}</span><small>${c.rem ? 'Placement course · not in plan hours' : where(c)}${c.req.co.some(x => !passed.has(x)) ? ' · take with ' + esc(c.req.co.filter(x => !passed.has(x)).map(nm).join(', ')) : ''}</small></label></li>`).join('')}</ul>` : '<p class="empty">Nothing is ready yet. Tick the courses you passed.</p>'}`;
+  ${r.length ? `<ul class="plist">${r.map(c => `<li><label><input type="checkbox" data-pl="${esc(c.id)}" ${plan.has(c.id) ? 'checked' : ''}><span class="pnm">${esc(c.name)}</span><span class="pr"><span class="cp">${c.ch} h</span>${c.opens.length ? `<span class="cp op">Opens ${c.opens.length}</span>` : ''}</span><small>${c.rem ? 'Placement course · not in plan hours' : where(c)}${c.req.co.some(x => !passed.has(x)) ? ' · take with ' + esc(c.req.co.filter(x => !passed.has(x)).map(nm).join(', ')) : ''}</small></label></li>`).join('')}</ul>` : '<p class="empty">Nothing is ready yet. Tick the courses you passed.</p>'}</div>`;
  $('#barTxt').textContent = `Next semester: ${plan.size} course${plan.size === 1 ? '' : 's'} · ${h} h`;
 }
 function renderTop(){
@@ -1045,8 +1072,7 @@ function renderTop(){
 let GD = store.get('cmapc:guide') || {};
 const gdSet = k => { if (!GD[k]) { GD[k] = 1; store.set('cmapc:guide', GD); } };
 const GSTEPS = [
- ['p', 'Choose your plan', 'Type the first two digits of your student ID, then pick your degree and major.'],
- ['c', 'Add your courses', 'Upload your study plan PDF in Arabic, or tick the courses you passed.'],
+ ['c', 'Add your courses', 'Upload your study plan PDF in Arabic: the map picks your plan and ticks your courses. No PDF? Type the first two digits of your student ID, pick your program and major, then tick the courses you passed.'],
  ['d', 'See what you can take', 'Ready courses are white with an open circle. Tap one to see what it needs and what it opens.'],
  ['n', 'Plan next semester', 'In Next semester, tick the courses you want until you reach your target hours.'],
  ['h', 'Check your Pearson status', 'If your degree has HNC or HND courses, turn on the Pearson switch to see your danger level.']];
@@ -1075,6 +1101,26 @@ function gGo(k){
  return show($('#hnBox'));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-gstep]'); if (b) gGo(b.dataset.gstep); });
+// Tutorial videos: put the two MP4 files next to index.html on GitHub with these names (each up to 25 MB for upload in the browser).
+// To add captions later, put a .vtt file next to them and write its name in "vtt".
+const VIDS = [
+ {file: 'tutorial-1.mp4', vtt: '', title: 'Download your study plan in Arabic', sub: 'Get the Arabic PDF from the registration system and upload it to the map'},
+ {file: 'tutorial-2.mp4', vtt: '', title: 'How to use the Course Map', sub: 'Read the map, plan next semester and check your Pearson status'}];
+const vdlg = $('#vdlg'), vEl = $('#vEl'); let vFrom = null;
+function openVid(i, from){
+ const v = VIDS[i]; if (!v) return;
+ vFrom = from; $('#vT').textContent = `Video ${i + 1}: ${v.title}`; $('#vS').textContent = v.sub;
+ $('#vMiss').hidden = true; vEl.hidden = false;
+ vEl.innerHTML = v.vtt ? `<track kind="captions" srclang="en" label="English" src="${esc(v.vtt)}" default>` : '';
+ vEl.preload = 'metadata'; vEl.src = v.file;
+ try { vdlg.showModal(); } catch (e) { vdlg.setAttribute('open', ''); }
+ $('#vX').focus();
+}
+vEl.addEventListener('error', () => { if (vEl.getAttribute('src')) { vEl.hidden = true; $('#vMiss').hidden = false; } });
+vdlg.addEventListener('close', () => { vEl.pause(); vEl.removeAttribute('src'); vEl.innerHTML = ''; vEl.load(); if (vFrom && vFrom.isConnected) vFrom.focus(); });
+$('#vX').addEventListener('click', () => vdlg.close());
+vdlg.addEventListener('click', e => { if (e.target === vdlg) vdlg.close(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (b) openVid(+b.dataset.vid, b); });
 function render(){ if (!P) return; compute(); renderTop(); renderBoard(); renderDetail(); renderPlan(); pearList(); if (sel) gdSet('d'); renderGuide(); applySide(); }
 const STABS = [$('#tabD'), $('#tabP')];
 function applySide(){
@@ -1188,7 +1234,7 @@ $('#clear').addEventListener('click', e => {
  hist.push([[...passed], [...plan], [...now]]); passed = new Set(); plan = new Set(); now = new Set(); SRC = null; compute(); sel = null; save(); render();
 });
 $('#seePlan').addEventListener('click', () => $('#plan').scrollIntoView({behavior:'smooth'}));
-addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; sheetOpen = false; render(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !document.querySelector('dialog[open]')) { sel = null; sheetOpen = false; render(); } });
 const ro = new ResizeObserver(() => wires()); ro.observe(board);
 document.fonts && document.fonts.ready.then(() => wires());
 // ---- Study plan PDF from the registration system, read on this device with pdf.js (Mozilla, Apache-2.0) ----
